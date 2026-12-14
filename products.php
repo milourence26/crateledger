@@ -201,6 +201,21 @@ if ($initialStatus === 'low') {
                         </div>
 
                         <div class="col-12">
+                            <label for="productImage" class="form-label fw-medium">Product Photo <span class="text-secondary fw-normal small">(optional &middot; JPG, PNG, WebP &le; 2 MB)</span></label>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <div id="productImagePreviewWrap" class="flex-shrink-0">
+                                    <span class="cl-top-badge" style="width:52px;height:52px;">IMG</span>
+                                </div>
+                                <div class="flex-grow-1" style="min-width: 200px;">
+                                    <input type="file" class="form-control form-control-sm" id="productImage" name="image" accept="image/jpeg,image/png,image/webp">
+                                    <input type="hidden" id="productRemoveImage" name="remove_image" value="0">
+                                    <div class="invalid-feedback"></div>
+                                </div>
+                                <button type="button" class="btn btn-sm cl-btn-subtle d-none" id="removeProductImageBtn">Remove</button>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
                             <label for="productDescription" class="form-label fw-medium">Notes / Specifications</label>
                             <textarea class="form-control" id="productDescription" name="description" rows="2" maxlength="1000" placeholder="Optional dimensions, material specs, or handling notes..."></textarea>
                             <div class="invalid-feedback"></div>

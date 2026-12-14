@@ -143,6 +143,15 @@ assert_true(check_login_rate_limit(5, 300)['limited'], 'Rate limiter blocks logi
 clear_login_failures();
 assert_true(!check_login_rate_limit(5, 300)['limited'], 'Clearing failures resets rate limiter');
 
+// 7d. Product image upload validation checks
+assert_true(validate_image_upload_meta(['error' => UPLOAD_ERR_NO_FILE])['ok'], 'Image upload validator treats missing file as optional');
+$validImg = validate_image_upload_meta(['error' => UPLOAD_ERR_OK, 'size' => 250000], 'image/webp');
+assert_true($validImg['ok'] && $validImg['ext'] === 'webp', 'Image upload validator accepts WebP under 2 MB');
+$oversizeImg = validate_image_upload_meta(['error' => UPLOAD_ERR_OK, 'size' => 3 * 1024 * 1024], 'image/png');
+assert_true(!$oversizeImg['ok'], 'Image upload validator rejects images over 2 MB');
+$badMimeImg = validate_image_upload_meta(['error' => UPLOAD_ERR_OK, 'size' => 4096], 'text/x-php');
+assert_true(!$badMimeImg['ok'], 'Image upload validator rejects non-image MIME types');
+
 // 8. Live MySQL integration tests (when MySQL is reachable)
 fwrite(STDOUT, "\n=== CrateLedger MySQL Integration Tests ===\n");
 $mysqlReachable = false;

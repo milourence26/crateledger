@@ -244,3 +244,99 @@ function resolve_date_range(?string $preset, ?string $fromRaw, ?string $toRaw): 
         'preset' => in_array($presetClean, ['7d', '30d', '90d'], true) ? $presetClean : '30d',
     ];
 }
+
+/**
+ * Validate an uploaded product image metadata array (pure check, testable in CLI).
+ *
+ * @param array<string, mixed> $file
+ * @return array{ok:bool,error:?string,ext:?string}
+ */
+function validate_image_upload_meta(array $file, ?string $detectedMime = null): array
+{
+    $errCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errCode === UPLOAD_ERR_NO_FILE) {
+        return ['ok' => true, 'error' => null, 'ext' => null];
+    }
+    if ($errCode !== UPLOAD_ERR_OK) {
+        return ['ok' => false, 'error' => 'Image upload failed. Please try a smaller file.', 'ext' => null];
+    }
+
+    $maxBytes = 2 * 1024 * 1024; // 2 MB
+    $size = (int) ($file['size'] ?? 0);
+    if ($size <= 0 || $size > $maxBytes) {
+        return ['ok' => false, 'error' => 'Product image must be under 2 MB.', 'ext' => null];
+    }
+
+    $mimeMap = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
+    $mime = $detectedMime;
+    if ($mime === null && !empty($file['tmp_name']) && is_file((string) $file['tmp_name'])) {
+        if (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo !== false) {
+                $mime = finfo_file($finfo, (string) $file['tmp_name']) ?: '';
+                finfo_close($finfo);
+            }
+        }
+        if (!$mime && function_exists('getimagesize')) {
+            $info = @getimagesize((string) $file['tmp_name']);
+            $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
+        }
+    }
+
+    if (!$mime || !array_key_exists($mime, $mimeMap)) {
+        return ['ok' => false, 'error' => 'Only JPG, PNG, or WebP images are supported.', 'ext' => null];
+    }
+
+    return ['ok' => true, 'error' => null, 'ext' => $mimeMap[$mime]];
+}
+
+/**
+ * Safely store a validated uploaded product image into uploads/products/.
+ *
+ * @param array<string, mixed> $file
+ * @return array{ok:bool,path:?string,error:?string}
+ */
+function store_uploaded_product_image(array $file): array
+{
+    $check = validate_image_upload_meta($file);
+    if (!$check['ok']) {
+        return ['ok' => false, 'path' => null, 'error' => $check['error']];
+    }
+    if ($check['ext'] === null) {
+        return ['ok' => true, 'path' => null, 'error' => null];
+    }
+
+    $dir = APP_ROOT . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'products';
+    if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+        return ['ok' => false, 'path' => null, 'error' => 'Unable to prepare uploads directory.'];
+    }
+
+    $filename = 'prod-' . date('YmdHis') . '-' . bin2hex(random_bytes(4)) . '.' . $check['ext'];
+    $dest = $dir . DIRECTORY_SEPARATOR . $filename;
+
+    if (!move_uploaded_file((string) $file['tmp_name'], $dest)) {
+        return ['ok' => false, 'path' => null, 'error' => 'Failed to save uploaded product image.'];
+    }
+
+    return ['ok' => true, 'path' => 'uploads/products/' . $filename, 'error' => null];
+}
+
+/**
+ * Remove a previously uploaded user image (never removes bundled assets/img/products/*).
+ */
+function delete_uploaded_product_image(?string $relativePath): void
+{
+    if (!$relativePath || !str_starts_with($relativePath, 'uploads/products/')) {
+        return;
+    }
+    $basename = basename($relativePath);
+    $full = APP_ROOT . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'products' . DIRECTORY_SEPARATOR . $basename;
+    if (is_file($full)) {
+        @unlink($full);
+    }
+}

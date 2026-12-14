@@ -5,6 +5,8 @@
 # Logs & temporary files
 *.log
 /tmp/
+uploads/products/*
+!uploads/products/.gitkeep
 
 # OS & editor artifacts
 .DS_Store

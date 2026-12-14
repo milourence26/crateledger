@@ -22,6 +22,11 @@
     const modalTitle = document.getElementById('productModalTitle');
     const submitBtn = document.getElementById('productSubmitBtn');
     const marginPreview = document.getElementById('productMarginPreview');
+    const imageInput = document.getElementById('productImage');
+    const imagePreviewWrap = document.getElementById('productImagePreviewWrap');
+    const removeImageInput = document.getElementById('productRemoveImage');
+    const removeImageBtn = document.getElementById('removeProductImageBtn');
+    let previewObjectUrl = null;
 
     const deleteModalEl = document.getElementById('deleteProductModal');
     const deleteModal = new window.bootstrap.Modal(deleteModalEl);
@@ -54,6 +59,55 @@
 
     form.unit_cost.addEventListener('input', updateMarginPreview);
     form.unit_price.addEventListener('input', updateMarginPreview);
+
+    function renderThumbHtml(imagePath, categoryCode, altText, large = false) {
+        if (imagePath) {
+            const cls = large ? 'cl-prod-thumb-lg' : 'cl-prod-thumb';
+            return `<img src="${escapeHtml(imagePath)}" alt="${escapeHtml(altText)}" class="${cls}" loading="lazy">`;
+        }
+        const style = large ? ' style="width:52px;height:52px;"' : '';
+        return `<span class="cl-top-badge"${style} aria-hidden="true">${escapeHtml(categoryCode || 'SKU')}</span>`;
+    }
+
+    function setModalImagePreview(src, fallbackLabel = 'IMG') {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+        }
+        if (src) {
+            imagePreviewWrap.innerHTML = `<img src="${escapeHtml(src)}" alt="Product preview" class="cl-prod-thumb-lg">`;
+            removeImageBtn.classList.remove('d-none');
+        } else {
+            imagePreviewWrap.innerHTML = `<span class="cl-top-badge" style="width:52px;height:52px;">${escapeHtml(fallbackLabel)}</span>`;
+            removeImageBtn.classList.add('d-none');
+        }
+    }
+
+    if (imageInput) {
+        imageInput.addEventListener('change', () => {
+            const file = imageInput.files && imageInput.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                window.CLValidation.applyErrors(form, { image: 'Product image must be under 2 MB.' });
+                imageInput.value = '';
+                return;
+            }
+            window.CLValidation.clearFieldError(imageInput);
+            removeImageInput.value = '0';
+            if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = URL.createObjectURL(file);
+            imagePreviewWrap.innerHTML = `<img src="${previewObjectUrl}" alt="Selected product photo" class="cl-prod-thumb-lg">`;
+            removeImageBtn.classList.remove('d-none');
+        });
+    }
+
+    if (removeImageBtn) {
+        removeImageBtn.addEventListener('click', () => {
+            imageInput.value = '';
+            removeImageInput.value = '1';
+            setModalImagePreview('', 'IMG');
+        });
+    }
 
     function getStatusTag(qty, reorder) {
         const q = Number(qty);
@@ -119,8 +173,13 @@
                 <tr>
                     <td><span class="cl-code-tag">${escapeHtml(p.sku)}</span></td>
                     <td>
-                        <button type="button" class="btn btn-link p-0 text-start text-decoration-none cl-cell-title" data-history-prod="${Number(p.id)}">${escapeHtml(p.name)}</button>
-                        <div class="cl-cell-sub">${p.supplier_name ? escapeHtml(p.supplier_name) : 'No supplier listed'}</div>
+                        <div class="d-flex align-items-center gap-2">
+                            ${renderThumbHtml(p.image_path, p.category_code, p.name, false)}
+                            <div style="min-width:0;">
+                                <button type="button" class="btn btn-link p-0 text-start text-decoration-none cl-cell-title" data-history-prod="${Number(p.id)}">${escapeHtml(p.name)}</button>
+                                <div class="cl-cell-sub">${p.supplier_name ? escapeHtml(p.supplier_name) : 'No supplier listed'}</div>
+                            </div>
+                        </div>
                     </td>
                     <td>
                         <span class="small fw-medium">${escapeHtml(p.category_name)}</span>
@@ -185,6 +244,8 @@
         form.unit_label.value = 'pcs';
         form.stock_quantity.value = '0';
         form.reorder_level.value = '5';
+        removeImageInput.value = '0';
+        setModalImagePreview('', 'IMG');
         modalTitle.textContent = 'Add Product';
         submitBtn.textContent = 'Create Product';
         updateMarginPreview();
@@ -206,6 +267,9 @@
         form.reorder_level.value = String(p.reorder_level);
         form.unit_label.value = p.unit_label || 'pcs';
         form.description.value = p.description || '';
+        imageInput.value = '';
+        removeImageInput.value = '0';
+        setModalImagePreview(p.image_path || '', p.category_code || 'IMG');
         modalTitle.textContent = 'Edit Product';
         submitBtn.textContent = 'Save Changes';
         updateMarginPreview();
@@ -287,6 +351,13 @@
             const margin = Number(p.unit_price) - Number(p.unit_cost);
             const summaryHtml = `
                 <div class="p-3 border-bottom" style="background: var(--cl-sidebar-bg);">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        ${renderThumbHtml(p.image_path, p.category_code, p.name, true)}
+                        <div style="min-width:0;">
+                            <div class="fw-semibold small text-truncate">${escapeHtml(p.name)}</div>
+                            <div class="cl-cell-sub">${p.supplier_name ? escapeHtml(p.supplier_name) : escapeHtml(p.category_name)}</div>
+                        </div>
+                    </div>
                     <div class="row g-2 small">
                         <div class="col-6">
                             <div class="text-secondary">On Hand</div>
@@ -383,13 +454,22 @@
             return;
         }
 
-        if (id) payload.id = Number(id);
+        const formData = new FormData();
+        Object.entries(payload).forEach(([k, v]) => formData.append(k, String(v)));
+        formData.append('remove_image', removeImageInput.value || '0');
+        if (id) {
+            formData.append('id', id);
+            formData.append('_method', 'PUT');
+        }
+        if (imageInput && imageInput.files && imageInput.files[0]) {
+            formData.append('image', imageInput.files[0]);
+        }
 
         setButtonLoading(submitBtn, true, id ? 'Saving...' : 'Creating...');
         try {
             const res = await request('api/products.php', {
-                method: id ? 'PUT' : 'POST',
-                body: payload
+                method: 'POST',
+                body: formData
             });
             productModal.hide();
             window.CLToast.show(res.message || 'Product saved.', 'success');

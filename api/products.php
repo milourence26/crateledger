@@ -103,7 +103,7 @@ try {
             SELECT
                 p.id, p.category_id, p.sku, p.name, p.unit_label,
                 p.unit_cost, p.unit_price, p.stock_quantity, p.reorder_level,
-                p.supplier_name, p.description, p.updated_at,
+                p.supplier_name, p.image_path, p.description, p.updated_at,
                 c.name AS category_name, c.code AS category_code,
                 (SELECT COUNT(*) FROM stock_movements sm WHERE sm.product_id = p.id) AS movement_count
             FROM products p
@@ -141,10 +141,17 @@ try {
     }
 
     require_csrf_or_fail();
-    require_write_access($method === 'DELETE');
     $input = read_json_input();
+    $effectiveMethod = $method;
+    if ($method === 'POST' && !empty($input['_method'])) {
+        $override = strtoupper(trim((string) $input['_method']));
+        if (in_array($override, ['PUT', 'DELETE'], true)) {
+            $effectiveMethod = $override;
+        }
+    }
+    require_write_access($effectiveMethod === 'DELETE');
 
-    if ($method === 'POST') {
+    if ($effectiveMethod === 'POST') {
         $validated = validate_product_payload($input);
         if ($validated['errors'] !== []) {
             json_response([
@@ -176,12 +183,27 @@ try {
             ], 422);
         }
 
+        $imagePath = '';
+        if (!empty($_FILES['image']) && is_array($_FILES['image'])) {
+            $upload = store_uploaded_product_image($_FILES['image']);
+            if (!$upload['ok']) {
+                json_response([
+                    'ok' => false,
+                    'error' => $upload['error'] ?: 'Invalid product image.',
+                    'errors' => ['image' => $upload['error'] ?: 'Invalid product image.'],
+                ], 422);
+            }
+            if ($upload['path'] !== null) {
+                $imagePath = $upload['path'];
+            }
+        }
+
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
                 'INSERT INTO products
-                 (category_id, sku, name, unit_label, unit_cost, unit_price, stock_quantity, reorder_level, supplier_name, description, is_active)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)'
+                 (category_id, sku, name, unit_label, unit_cost, unit_price, stock_quantity, reorder_level, supplier_name, image_path, description, is_active)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)'
             );
             $stmt->execute([
                 $clean['category_id'],
@@ -193,6 +215,7 @@ try {
                 $clean['stock_quantity'],
                 $clean['reorder_level'],
                 $clean['supplier_name'],
+                $imagePath,
                 $clean['description'],
             ]);
             $productId = (int) $pdo->lastInsertId();
@@ -222,6 +245,7 @@ try {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
+            delete_uploaded_product_image($imagePath);
             throw $txErr;
         }
 
@@ -233,15 +257,16 @@ try {
         ], 201);
     }
 
-    if ($method === 'PUT') {
+    if ($effectiveMethod === 'PUT') {
         $id = filter_var($input['id'] ?? ($_GET['id'] ?? null), FILTER_VALIDATE_INT);
         if ($id === false || $id <= 0) {
             json_response(['ok' => false, 'error' => 'Valid product ID is required.'], 400);
         }
 
-        $existingStmt = $pdo->prepare('SELECT id FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
+        $existingStmt = $pdo->prepare('SELECT id, image_path FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
         $existingStmt->execute([$id]);
-        if (!$existingStmt->fetch()) {
+        $existingProd = $existingStmt->fetch();
+        if (!$existingProd) {
             json_response(['ok' => false, 'error' => 'Product not found.'], 404);
         }
 
@@ -276,10 +301,30 @@ try {
             ], 422);
         }
 
+        $oldImagePath = (string) ($existingProd['image_path'] ?? '');
+        $newImagePath = $oldImagePath;
+        $removeImage = !empty($input['remove_image']) && (string) $input['remove_image'] === '1';
+
+        if (!empty($_FILES['image']) && is_array($_FILES['image'])) {
+            $upload = store_uploaded_product_image($_FILES['image']);
+            if (!$upload['ok']) {
+                json_response([
+                    'ok' => false,
+                    'error' => $upload['error'] ?: 'Invalid product image.',
+                    'errors' => ['image' => $upload['error'] ?: 'Invalid product image.'],
+                ], 422);
+            }
+            if ($upload['path'] !== null) {
+                $newImagePath = $upload['path'];
+            }
+        } elseif ($removeImage) {
+            $newImagePath = '';
+        }
+
         $stmt = $pdo->prepare(
             'UPDATE products
              SET category_id = ?, sku = ?, name = ?, unit_label = ?, unit_cost = ?,
-                 unit_price = ?, stock_quantity = ?, reorder_level = ?, supplier_name = ?, description = ?
+                 unit_price = ?, stock_quantity = ?, reorder_level = ?, supplier_name = ?, image_path = ?, description = ?
              WHERE id = ?'
         );
         $stmt->execute([
@@ -292,9 +337,14 @@ try {
             $clean['stock_quantity'],
             $clean['reorder_level'],
             $clean['supplier_name'],
+            $newImagePath,
             $clean['description'],
             $id,
         ]);
+
+        if ($oldImagePath !== '' && $oldImagePath !== $newImagePath) {
+            delete_uploaded_product_image($oldImagePath);
+        }
 
         json_response([
             'ok' => true,
@@ -303,13 +353,13 @@ try {
         ]);
     }
 
-    if ($method === 'DELETE') {
+    if ($effectiveMethod === 'DELETE') {
         $id = filter_var($input['id'] ?? ($_GET['id'] ?? null), FILTER_VALIDATE_INT);
         if ($id === false || $id <= 0) {
             json_response(['ok' => false, 'error' => 'Valid product ID is required.'], 400);
         }
 
-        $prodStmt = $pdo->prepare('SELECT id, name FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
+        $prodStmt = $pdo->prepare('SELECT id, name, image_path FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
         $prodStmt->execute([$id]);
         $product = $prodStmt->fetch();
         if (!$product) {
@@ -333,6 +383,7 @@ try {
 
         $delStmt = $pdo->prepare('DELETE FROM products WHERE id = ?');
         $delStmt->execute([$id]);
+        delete_uploaded_product_image((string) ($product['image_path'] ?? ''));
         json_response([
             'ok' => true,
             'archived' => false,

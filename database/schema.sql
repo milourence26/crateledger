@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS products (
     stock_quantity INT UNSIGNED NOT NULL DEFAULT 0,
     reorder_level INT UNSIGNED NOT NULL DEFAULT 5,
     supplier_name VARCHAR(120) NOT NULL DEFAULT '',
+    image_path VARCHAR(255) NOT NULL DEFAULT '',
     description TEXT NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

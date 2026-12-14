@@ -86,7 +86,7 @@ for ($i = 0; $i < 14; $i++) {
 $movementSeries14 = array_reverse($daysBack);
 
 $topMoving = $pdo->query("
-    SELECT p.id, p.sku, p.name, p.unit_label, c.code AS cat_code,
+    SELECT p.id, p.sku, p.name, p.unit_label, p.image_path, c.code AS cat_code,
            COALESCE(SUM(sm.quantity), 0) AS units_moved,
            COALESCE(SUM(CASE WHEN sm.reason = 'sale' THEN sm.total_amount ELSE 0 END), 0) AS sales_rev
     FROM stock_movements sm
@@ -375,7 +375,11 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
                     <?php foreach ($topMoving as $tm): ?>
                         <div class="cl-top-item">
                             <div class="d-flex align-items-center gap-2" style="min-width:0;flex:1 1 auto;">
-                                <span class="cl-top-badge"><?= e($tm['cat_code']) ?></span>
+                                <?php if (!empty($tm['image_path'])): ?>
+                                    <img src="<?= e($tm['image_path']) ?>" alt="<?= e($tm['name']) ?>" class="cl-prod-thumb" loading="lazy">
+                                <?php else: ?>
+                                    <span class="cl-top-badge"><?= e($tm['cat_code']) ?></span>
+                                <?php endif; ?>
                                 <div style="min-width:0;">
                                     <div class="cl-cell-title small text-truncate"><?= e($tm['name']) ?></div>
                                     <div class="cl-cell-sub cl-num">

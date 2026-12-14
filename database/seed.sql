@@ -13,25 +13,25 @@ INSERT INTO categories (id, name, code, description) VALUES
     (5, 'Packaging & Mailers', 'PK', 'Recycled kraft shipping cartons, padded mailers, and thermal label rolls.'),
     (6, 'Modular Storage', 'ST', 'Stackable parts bins, drawer dividers, and warehouse shelf organizers.');
 
-INSERT INTO products (id, category_id, sku, name, unit_label, unit_cost, unit_price, stock_quantity, reorder_level, supplier_name, description, is_active) VALUES
-    (1,  1, 'HW-1042', 'Anodized Aluminum Laptop Riser',       'pcs',  24.50,  58.00,  6,  8, 'Northbeam Metals',    'CNC-machined open-vent stand for 13 to 16 inch laptops.', 1),
-    (2,  1, 'HW-1088', 'Articulated Dual Monitor Arm',         'pcs',  52.00, 129.00,  0,  6, 'Northbeam Metals',    'Gas-spring desk clamp mount supporting up to 9 kg per arm.', 1),
-    (3,  1, 'HW-1105', 'Wool Felt Desk Mat (90x40cm)',         'pcs',  11.00,  32.00, 34, 12, 'Loomcraft Goods',     'Merino wool blend mat with anti-slip natural cork backing.', 1),
-    (4,  2, 'AU-2014', 'Cardioid Dynamic Broadcast Mic',       'pcs',  68.00, 159.00,  3,  8, 'SignalRidge Audio',   'XLR dynamic vocal microphone with integrated shock mount.', 1),
-    (5,  2, 'AU-2055', '2-Channel USB-C Audio Interface',      'pcs',  74.00, 165.00, 19,  6, 'SignalRidge Audio',   '24-bit/192kHz desktop audio preamp with 48V phantom power.', 1),
-    (6,  2, 'AU-2090', 'Low-Profile Desk Boom Arm',            'pcs',  29.00,  74.00, 22,  8, 'SignalRidge Audio',   'Internal cable channel boom arm with heavy-duty C-clamp.', 1),
-    (7,  3, 'LT-3021', 'Bi-Color LED Key Panel 60W',           'pcs',  54.00, 134.00,  4,  6, 'HelioFrame Optics',   'CRI 97+ edge-lit panel with 2700K-6500K stepless dimmer.', 1),
-    (8,  3, 'LT-3044', 'Telescoping Desk Light Stand',         'pcs',  14.50,  36.00, 28, 10, 'HelioFrame Optics',   'Aluminum 1/4-20 thread stand extending from 42cm to 105cm.', 1),
-    (9,  3, 'LT-3078', 'Clip-On Monitor Light Bar',            'pcs',  19.00,  49.00, 17,  8, 'HelioFrame Optics',   'Asymmetric glare-free LED bar with wireless rotary dial.', 1),
-    (10, 4, 'CB-4019', 'Braided USB-C 240W Cable (2m)',        'pcs',   6.20,  19.50,  0, 20, 'Copperline Supply',   'E-marker PD 3.1 nylon-braided power & data cable.', 1),
-    (11, 4, 'CB-4042', 'GaN 140W 4-Port Desktop Charger',      'pcs',  38.00,  89.00, 26, 10, 'Copperline Supply',   'Three USB-C PD ports plus one USB-A quick-charge port.', 1),
-    (12, 4, 'CB-4080', 'Shielded XLR Studio Cable (3m)',       'pcs',   7.50,  22.00, 41, 15, 'Copperline Supply',   'Oxygen-free copper conductor with matte zinc connectors.', 1),
-    (13, 5, 'PK-5012', 'Kraft Corrugated Mailer 12x9x4',       'box',  18.00,  34.00,  0, 40, 'AlderBox Packaging',  'Bundle of 25 crush-resistant 32-ECT recycled shipping boxes.', 1),
-    (14, 5, 'PK-5033', 'Direct Thermal 4x6 Labels (500/Roll)', 'roll',  6.80,  16.50, 62, 20, 'AlderBox Packaging',  'Perforated smudge-proof shipping labels for thermal printers.', 1),
-    (15, 5, 'PK-5071', 'Water-Activated Kraft Packing Tape',   'roll',  4.10,  11.00, 54, 18, 'AlderBox Packaging',  'Fiberglass-reinforced gummed paper tape, 70mm x 100m.', 1),
-    (16, 6, 'ST-6008', 'Stackable Parts Bin Set (12-Pack)',    'set',  21.00,  48.00,  5, 10, 'Gridline Plastics',   'Interlocking polypropylene bins with label holder fronts.', 1),
-    (17, 6, 'ST-6034', 'Under-Desk Steel Cable Tray',          'pcs',  15.50,  39.00, 31, 10, 'Northbeam Metals',    'Powder-coated steel tray with felt clamp pads, no drilling.', 1),
-    (18, 6, 'ST-6060', 'Modular Drawer Organizer Kit',         'set',  12.00,  29.50, 27,  8, 'Gridline Plastics',   '8-piece matte slate desk tray set for tools and stationery.', 1);
+INSERT INTO products (id, category_id, sku, name, unit_label, unit_cost, unit_price, stock_quantity, reorder_level, supplier_name, image_path, description, is_active) VALUES
+    (1,  1, 'HW-1042', 'Anodized Aluminum Laptop Riser',       'pcs',  24.50,  58.00,  6,  8, 'Northbeam Metals',   'assets/img/products/hw.svg', 'CNC-machined open-vent stand for 13 to 16 inch laptops.', 1),
+    (2,  1, 'HW-1088', 'Articulated Dual Monitor Arm',         'pcs',  52.00, 129.00,  0,  6, 'Northbeam Metals',   'assets/img/products/hw.svg', 'Gas-spring desk clamp mount supporting up to 9 kg per arm.', 1),
+    (3,  1, 'HW-1105', 'Wool Felt Desk Mat (90x40cm)',         'pcs',  11.00,  32.00, 34, 12, 'Loomcraft Goods',    'assets/img/products/hw.svg', 'Merino wool blend mat with anti-slip natural cork backing.', 1),
+    (4,  2, 'AU-2014', 'Cardioid Dynamic Broadcast Mic',       'pcs',  68.00, 159.00,  3,  8, 'SignalRidge Audio',  'assets/img/products/au.svg', 'XLR dynamic vocal microphone with integrated shock mount.', 1),
+    (5,  2, 'AU-2055', '2-Channel USB-C Audio Interface',      'pcs',  74.00, 165.00, 19,  6, 'SignalRidge Audio',  'assets/img/products/au.svg', '24-bit/192kHz desktop audio preamp with 48V phantom power.', 1),
+    (6,  2, 'AU-2090', 'Low-Profile Desk Boom Arm',            'pcs',  29.00,  74.00, 22,  8, 'SignalRidge Audio',  'assets/img/products/au.svg', 'Internal cable channel boom arm with heavy-duty C-clamp.', 1),
+    (7,  3, 'LT-3021', 'Bi-Color LED Key Panel 60W',           'pcs',  54.00, 134.00,  4,  6, 'HelioFrame Optics',  'assets/img/products/lt.svg', 'CRI 97+ edge-lit panel with 2700K-6500K stepless dimmer.', 1),
+    (8,  3, 'LT-3044', 'Telescoping Desk Light Stand',         'pcs',  14.50,  36.00, 28, 10, 'HelioFrame Optics',  'assets/img/products/lt.svg', 'Aluminum 1/4-20 thread stand extending from 42cm to 105cm.', 1),
+    (9,  3, 'LT-3078', 'Clip-On Monitor Light Bar',            'pcs',  19.00,  49.00, 17,  8, 'HelioFrame Optics',  'assets/img/products/lt.svg', 'Asymmetric glare-free LED bar with wireless rotary dial.', 1),
+    (10, 4, 'CB-4019', 'Braided USB-C 240W Cable (2m)',        'pcs',   6.20,  19.50,  0, 20, 'Copperline Supply',  'assets/img/products/cb.svg', 'E-marker PD 3.1 nylon-braided power & data cable.', 1),
+    (11, 4, 'CB-4042', 'GaN 140W 4-Port Desktop Charger',      'pcs',  38.00,  89.00, 26, 10, 'Copperline Supply',  'assets/img/products/cb.svg', 'Three USB-C PD ports plus one USB-A quick-charge port.', 1),
+    (12, 4, 'CB-4080', 'Shielded XLR Studio Cable (3m)',       'pcs',   7.50,  22.00, 41, 15, 'Copperline Supply',  'assets/img/products/cb.svg', 'Oxygen-free copper conductor with matte zinc connectors.', 1),
+    (13, 5, 'PK-5012', 'Kraft Corrugated Mailer 12x9x4',       'box',  18.00,  34.00,  0, 40, 'AlderBox Packaging', 'assets/img/products/pk.svg', 'Bundle of 25 crush-resistant 32-ECT recycled shipping boxes.', 1),
+    (14, 5, 'PK-5033', 'Direct Thermal 4x6 Labels (500/Roll)', 'roll',  6.80,  16.50, 62, 20, 'AlderBox Packaging', 'assets/img/products/pk.svg', 'Perforated smudge-proof shipping labels for thermal printers.', 1),
+    (15, 5, 'PK-5071', 'Water-Activated Kraft Packing Tape',   'roll',  4.10,  11.00, 54, 18, 'AlderBox Packaging', 'assets/img/products/pk.svg', 'Fiberglass-reinforced gummed paper tape, 70mm x 100m.', 1),
+    (16, 6, 'ST-6008', 'Stackable Parts Bin Set (12-Pack)',    'set',  21.00,  48.00,  5, 10, 'Gridline Plastics',  'assets/img/products/st.svg', 'Interlocking polypropylene bins with label holder fronts.', 1),
+    (17, 6, 'ST-6034', 'Under-Desk Steel Cable Tray',          'pcs',  15.50,  39.00, 31, 10, 'Northbeam Metals',   'assets/img/products/st.svg', 'Powder-coated steel tray with felt clamp pads, no drilling.', 1),
+    (18, 6, 'ST-6060', 'Modular Drawer Organizer Kit',         'set',  12.00,  29.50, 27,  8, 'Gridline Plastics',  'assets/img/products/st.svg', '8-piece matte slate desk tray set for tools and stationery.', 1);
 
 INSERT INTO stock_movements (product_id, user_id, movement_type, reason, quantity, unit_cost_at_time, unit_price_at_time, total_amount, reference_no, notes, occurred_at) VALUES
     -- Initial & periodic restocks (IN)
