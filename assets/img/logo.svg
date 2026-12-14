@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 36" width="186" height="36" fill="none" role="img" aria-label="CrateLedger">
+  <rect x="1" y="2" width="32" height="32" rx="9" fill="#18181B"/>
+  <rect x="1.75" y="2.75" width="30.5" height="30.5" rx="8.25" stroke="#3F3F46" stroke-width="1"/>
+  <!-- Stacked parcel & shelf silhouette -->
+  <rect x="7.5" y="10.5" width="13.5" height="6.5" rx="2.2" fill="#FFFFFF"/>
+  <rect x="7.5" y="19.25" width="19" height="6.25" rx="2.2" fill="#E4E4E7"/>
+  <!-- Humanized Burnt Copper clipped inventory tag -->
+  <path d="M22.5 10.5H25.2C26.05 10.5 26.5 11.15 26.5 12V15.7C26.5 16.45 25.9 17 25.15 17H22.5V10.5Z" fill="#C2410C"/>
+  <circle cx="24.5" cy="13.75" r="1.05" fill="#18181B"/>
+  <!-- Subtle shelf handle notch -->
+  <rect x="14" y="21.6" width="6" height="1.6" rx="0.8" fill="#18181B"/>
+  <!-- Clean modern Manrope wordmark (inline tspan dot guarantees zero overlap) -->
+  <text x="42" y="24.2" font-family="Manrope, system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="800" letter-spacing="-0.03em" fill="#18181B">Crate<tspan fill="#52525B" font-weight="600">Ledger</tspan><tspan fill="#C2410C" font-weight="800">.</tspan></text>
+</svg>

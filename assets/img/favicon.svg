@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" fill="none" role="img" aria-label="CrateLedger">
+  <rect x="2" y="2" width="32" height="32" rx="9" fill="#18181B"/>
+  <rect x="2.75" y="2.75" width="30.5" height="30.5" rx="8.25" stroke="#3F3F46" stroke-width="1"/>
+  <!-- Stacked parcel & shelf silhouette -->
+  <rect x="8.5" y="10.5" width="13.5" height="6.5" rx="2.2" fill="#FFFFFF"/>
+  <rect x="8.5" y="19.25" width="19" height="6.25" rx="2.2" fill="#E4E4E7"/>
+  <!-- Humanized Burnt Copper clipped inventory tag -->
+  <path d="M23.5 10.5H26.2C27.05 10.5 27.5 11.15 27.5 12V15.7C27.5 16.45 26.9 17 26.15 17H23.5V10.5Z" fill="#C2410C"/>
+  <circle cx="25.5" cy="13.75" r="1.05" fill="#18181B"/>
+  <!-- Subtle shelf handle notch -->
+  <rect x="15" y="21.6" width="6" height="1.6" rx="0.8" fill="#18181B"/>
+</svg>
