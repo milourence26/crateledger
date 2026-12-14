@@ -1836,6 +1836,173 @@ h1, h2, h3, h4, h5, h6,
   border-color: #2D5A44;
 }
 
+/* ==========================================================================
+   Smooth Tactile Micro-Interactions (GPU transform/opacity, reduced-motion safe)
+   ========================================================================== */
+.cl-kpi-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cl-kpi-arrow {
+  font-size: 0.85rem;
+  color: var(--cl-text-secondary);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+}
+
+.cl-kpi-link {
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.cl-kpi-link::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--cl-vermilion);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cl-kpi-link:hover,
+.cl-kpi-link:focus-visible {
+  background: var(--cl-sidebar-bg);
+  color: inherit;
+}
+
+.cl-kpi-link:hover::after,
+.cl-kpi-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.cl-kpi-link:hover .cl-kpi-arrow,
+.cl-kpi-link:focus-visible .cl-kpi-arrow,
+.cl-kpi-action:hover .cl-kpi-arrow,
+.cl-kpi-action:focus-visible .cl-kpi-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+  color: var(--cl-vermilion);
+}
+
+.cl-kpi-link:active {
+  transform: scale(0.99);
+}
+
+.cl-kpi-action {
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.cl-kpi-action:hover,
+.cl-kpi-action:focus-visible {
+  border-color: var(--cl-border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(24, 24, 27, 0.08);
+  color: inherit;
+}
+
+.cl-kpi-action:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.cl-top-item-link {
+  color: inherit;
+  transition: background-color 150ms ease, padding-left 160ms ease;
+}
+
+.cl-top-item-link:hover {
+  background: var(--cl-sidebar-bg);
+  padding-left: 22px;
+  color: inherit;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.cl-heat-tile {
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 170ms ease, filter 140ms ease;
+}
+
+.cl-heat-tile:hover,
+.cl-heat-tile:focus-visible {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 14px rgba(24, 24, 27, 0.14);
+  z-index: 2;
+}
+
+.cl-heat-tooltip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1080;
+  background: var(--cl-surface);
+  color: var(--cl-text);
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius-md);
+  padding: 8px 11px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  box-shadow: var(--cl-shadow-md);
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 6px));
+  transition: opacity 130ms ease, transform 130ms ease;
+  max-width: 240px;
+}
+
+.cl-heat-tooltip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+@keyframes clFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes clBarRise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.cl-anim-in,
+.cl-card {
+  animation: clFadeUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cl-chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: clBarRise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-theme="dark"] .cl-kpi-link:hover,
+[data-theme="dark"] .cl-kpi-link:focus-visible,
+[data-theme="dark"] .cl-top-item-link:hover {
+  background: #232833;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

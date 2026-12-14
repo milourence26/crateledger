@@ -132,54 +132,69 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
     </div>
 </div>
 
-<!-- Unified 5-Metric KPI Bar -->
-<section class="cl-kpi-strip mb-4" aria-label="Key inventory metrics">
-    <div class="cl-kpi-cell">
-        <div class="cl-kpi-cell-label">Total Products</div>
+<!-- Unified 5-Metric Clickable KPI Bar -->
+<section class="cl-kpi-strip mb-4 cl-anim-in" aria-label="Key inventory metrics">
+    <a href="products.php" class="cl-kpi-cell cl-kpi-link" title="View all active products">
+        <div class="cl-kpi-cell-head">
+            <span class="cl-kpi-cell-label">Total Products</span>
+            <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+        </div>
         <div class="cl-kpi-cell-main">
-            <span class="cl-kpi-cell-value"><?= number_format($activeSkus) ?></span>
+            <span class="cl-kpi-cell-value" data-count-int="<?= $activeSkus ?>"><?= number_format($activeSkus) ?></span>
             <span class="cl-kpi-delta cl-kpi-delta-ok"><?= count($categories) ?> groups</span>
         </div>
         <div class="cl-kpi-cell-sub">Active SKUs</div>
-    </div>
+    </a>
 
-    <div class="cl-kpi-cell">
-        <div class="cl-kpi-cell-label">Total Stock</div>
+    <a href="stock.php" class="cl-kpi-cell cl-kpi-link" title="Open stock ledger">
+        <div class="cl-kpi-cell-head">
+            <span class="cl-kpi-cell-label">Total Stock</span>
+            <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+        </div>
         <div class="cl-kpi-cell-main">
-            <span class="cl-kpi-cell-value"><?= number_format($totalUnits) ?></span>
+            <span class="cl-kpi-cell-value" data-count-int="<?= $totalUnits ?>"><?= number_format($totalUnits) ?></span>
         </div>
         <div class="cl-kpi-cell-sub">Units on hand</div>
-    </div>
+    </a>
 
-    <div class="cl-kpi-cell">
-        <div class="cl-kpi-cell-label">Stock Value</div>
+    <a href="reports.php" class="cl-kpi-cell cl-kpi-link" title="Open sales &amp; valuation reports">
+        <div class="cl-kpi-cell-head">
+            <span class="cl-kpi-cell-label">Stock Value</span>
+            <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+        </div>
         <div class="cl-kpi-cell-main">
             <span class="cl-kpi-cell-value"><?= e(format_currency($costValue, null, 0)) ?></span>
         </div>
         <div class="cl-kpi-cell-sub">At cost price (<?= e($activeCurrency['code']) ?>)</div>
-    </div>
+    </a>
 
-    <div class="cl-kpi-cell">
-        <div class="cl-kpi-cell-label">Low Stock</div>
+    <a href="products.php?status=low" class="cl-kpi-cell cl-kpi-link" title="Filter low-stock products">
+        <div class="cl-kpi-cell-head">
+            <span class="cl-kpi-cell-label">Low Stock</span>
+            <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+        </div>
         <div class="cl-kpi-cell-main">
-            <span class="cl-kpi-cell-value"><?= $lowCount ?></span>
+            <span class="cl-kpi-cell-value" data-count-int="<?= $lowCount ?>"><?= $lowCount ?></span>
             <?php if ($lowCount > 0): ?>
                 <span class="cl-kpi-delta cl-kpi-delta-warn">Watch</span>
             <?php endif; ?>
         </div>
         <div class="cl-kpi-cell-sub">Below reorder level</div>
-    </div>
+    </a>
 
-    <div class="cl-kpi-cell">
-        <div class="cl-kpi-cell-label">Out of Stock</div>
+    <a href="products.php?status=out" class="cl-kpi-cell cl-kpi-link" title="Filter out-of-stock products">
+        <div class="cl-kpi-cell-head">
+            <span class="cl-kpi-cell-label">Out of Stock</span>
+            <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+        </div>
         <div class="cl-kpi-cell-main">
-            <span class="cl-kpi-cell-value"><?= $outCount ?></span>
+            <span class="cl-kpi-cell-value" data-count-int="<?= $outCount ?>"><?= $outCount ?></span>
             <?php if ($outCount > 0): ?>
                 <span class="cl-kpi-delta cl-kpi-delta-danger">Restock</span>
             <?php endif; ?>
         </div>
         <div class="cl-kpi-cell-sub">Need restock</div>
-    </div>
+    </a>
 </section>
 
 <!-- Bento Row 1: Stock Overview Heatmap + Stock Alerts -->
@@ -228,7 +243,11 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
                                     ?>
                                     <a href="<?= e($href) ?>"
                                        class="cl-heat-tile <?= $tileClass ?>"
-                                       title="<?= e($p['name'] . ' (' . $p['sku'] . ') — ' . $qty . ' ' . $p['unit_label'] . ' on hand') ?>">
+                                       data-heat-name="<?= e($p['name']) ?>"
+                                       data-heat-sku="<?= e($p['sku']) ?>"
+                                       data-heat-stock="<?= $qty ?> <?= e($p['unit_label']) ?>"
+                                       data-heat-reorder="<?= $reorder ?>"
+                                       aria-label="<?= e($p['name'] . ' (' . $p['sku'] . ') — ' . $qty . ' ' . $p['unit_label'] . ' on hand') ?>">
                                         <span class="cl-heat-tile-sku"><?= e($p['sku']) ?></span>
                                         <span class="cl-heat-tile-qty"><?= $qty ?></span>
                                     </a>
@@ -328,7 +347,7 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
             </div>
 
             <div class="px-3 py-2 border-top text-end">
-                <a href="products.php?status=low" class="small fw-semibold text-decoration-none">View all alerts &rarr;</a>
+                <a href="products.php?status=alerts" class="small fw-semibold text-decoration-none">View all alerts &rarr;</a>
             </div>
         </section>
     </div>
@@ -373,7 +392,7 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
                     <div class="cl-empty-state small">No outbound movements in the last 30 days.</div>
                 <?php else: ?>
                     <?php foreach ($topMoving as $tm): ?>
-                        <div class="cl-top-item">
+                        <a href="products.php?search=<?= urlencode((string) $tm['sku']) ?>" class="cl-top-item cl-top-item-link text-decoration-none">
                             <div class="d-flex align-items-center gap-2" style="min-width:0;flex:1 1 auto;">
                                 <?php if (!empty($tm['image_path'])): ?>
                                     <img src="<?= e($tm['image_path']) ?>" alt="<?= e($tm['name']) ?>" class="cl-prod-thumb" loading="lazy">
@@ -388,7 +407,7 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
                                 </div>
                             </div>
                             <span class="cl-kpi-delta cl-kpi-delta-ok"><?= e(format_currency($tm['sales_rev'], null, 0)) ?></span>
-                        </div>
+                        </a>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>

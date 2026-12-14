@@ -9,8 +9,8 @@ require_once __DIR__ . '/includes/layout_top.php';
 
 $categories = db()->query('SELECT id, name, code FROM categories ORDER BY name ASC')->fetchAll();
 $initialStatus = strtolower(trim((string) ($_GET['status'] ?? '')));
-if ($initialStatus === 'low') {
-    $initialStatus = 'alerts';
+if (!in_array($initialStatus, ['ok', 'alerts', 'low', 'out'], true)) {
+    $initialStatus = '';
 }
 ?>
 
@@ -29,31 +29,43 @@ if ($initialStatus === 'low') {
     </div>
 </div>
 
-<!-- Product KPI Strip -->
-<div class="row g-3 mb-3">
+<!-- Clickable Product KPI Strip -->
+<div class="row g-3 mb-3 cl-anim-in">
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Active SKUs</div>
+        <button type="button" class="cl-kpi-card cl-kpi-action w-100 text-start" data-kpi-status="">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Active SKUs</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value" id="prodKpiActive">—</div>
-        </div>
+        </button>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Stock Value</div>
+        <a href="reports.php" class="cl-kpi-card cl-kpi-action text-decoration-none">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Stock Value</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value" id="prodKpiValue">—</div>
-        </div>
+        </a>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Low Stock</div>
+        <button type="button" class="cl-kpi-card cl-kpi-action w-100 text-start" data-kpi-status="low">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Low Stock</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value text-warning-emphasis" id="prodKpiLow">—</div>
-        </div>
+        </button>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Out of Stock</div>
+        <button type="button" class="cl-kpi-card cl-kpi-action w-100 text-start" data-kpi-status="out">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Out of Stock</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value text-danger" id="prodKpiOut">—</div>
-        </div>
+        </button>
     </div>
 </div>
 

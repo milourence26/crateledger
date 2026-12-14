@@ -330,6 +330,14 @@
     statusFilter.addEventListener('change', () => loadProducts(1));
     sortSelect.addEventListener('change', () => loadProducts(1));
 
+    // Clickable KPI tiles filter the catalog live
+    document.querySelectorAll('[data-kpi-status]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            statusFilter.value = btn.getAttribute('data-kpi-status') || '';
+            loadProducts(1);
+        });
+    });
+
     paginationNav.addEventListener('click', (ev) => {
         const btn = ev.target.closest('[data-page]');
         if (!btn) return;

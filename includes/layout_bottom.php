@@ -12,7 +12,7 @@
         <div class="cl-empty-state small">Loading live stock alerts...</div>
     </div>
     <div class="border-top p-3 bg-light d-flex justify-content-between align-items-center gap-2">
-        <a href="products.php?status=low" class="btn btn-sm cl-btn-subtle">View All Alerts</a>
+        <a href="products.php?status=alerts" class="btn btn-sm cl-btn-subtle">View All Alerts</a>
         <a href="stock.php" class="btn btn-sm cl-btn-accent">Open Stock Ledger</a>
     </div>
 </div>

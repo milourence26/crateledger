@@ -180,4 +180,37 @@
         windowSelect.addEventListener('change', () => renderMovementChart(Number(windowSelect.value) || 7));
     }
     renderMovementChart(7);
+
+    // 4. Instant floating tooltip for Stock Overview Heatmap tiles
+    const heatTiles = document.querySelectorAll('.cl-heat-tile[data-heat-name]');
+    if (heatTiles.length > 0) {
+        const heatTip = document.createElement('div');
+        heatTip.className = 'cl-heat-tooltip';
+        heatTip.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(heatTip);
+
+        const showHeatTip = (tile) => {
+            const rect = tile.getBoundingClientRect();
+            const name = tile.getAttribute('data-heat-name') || '';
+            const sku = tile.getAttribute('data-heat-sku') || '';
+            const stock = tile.getAttribute('data-heat-stock') || '';
+            const reorder = tile.getAttribute('data-heat-reorder') || '';
+            heatTip.innerHTML = `
+                <div class="fw-semibold">${escapeHtml(name)}</div>
+                <div class="cl-mono text-secondary" style="font-size:0.72rem;">${escapeHtml(sku)} &middot; ${escapeHtml(stock)} (min ${escapeHtml(reorder)})</div>
+            `;
+            const left = Math.min(Math.max(120, rect.left + rect.width / 2), window.innerWidth - 120);
+            heatTip.style.left = `${left}px`;
+            heatTip.style.top = `${Math.max(56, rect.top)}px`;
+            heatTip.classList.add('is-visible');
+        };
+        const hideHeatTip = () => heatTip.classList.remove('is-visible');
+
+        heatTiles.forEach((tile) => {
+            tile.addEventListener('mouseenter', () => showHeatTip(tile));
+            tile.addEventListener('focus', () => showHeatTip(tile));
+            tile.addEventListener('mouseleave', hideHeatTip);
+            tile.addEventListener('blur', hideHeatTip);
+        });
+    }
 })();

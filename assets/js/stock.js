@@ -284,6 +284,15 @@
     fromFilter.addEventListener('change', () => loadMovements(1));
     toFilter.addEventListener('change', () => loadMovements(1));
 
+    // Clickable KPI cards filter the stock ledger live
+    document.querySelectorAll('[data-kpi-type]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            typeFilter.value = btn.getAttribute('data-kpi-type') || '';
+            reasonFilter.value = btn.getAttribute('data-kpi-reason') || '';
+            loadMovements(1);
+        });
+    });
+
     paginationNav.addEventListener('click', (ev) => {
         const btn = ev.target.closest('[data-page]');
         if (!btn) return;

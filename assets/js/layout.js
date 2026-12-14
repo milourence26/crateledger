@@ -214,6 +214,28 @@
         });
     }
 
+    // Smooth KPI integer count-up animation (skips automatically under reduced-motion)
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced) {
+        document.querySelectorAll('[data-count-int]').forEach((el) => {
+            const target = parseInt(el.getAttribute('data-count-int') || '0', 10);
+            if (!Number.isFinite(target) || target <= 0) return;
+            const duration = 420;
+            const start = performance.now();
+            const tick = (now) => {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                el.textContent = Math.round(target * eased).toLocaleString();
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    el.textContent = target.toLocaleString();
+                }
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+
     window.CLLayout = {
         refreshAlerts: loadLowStockDrawer,
         updateAlertBadge

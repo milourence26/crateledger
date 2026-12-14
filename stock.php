@@ -29,31 +29,43 @@ require_once __DIR__ . '/includes/layout_top.php';
     </div>
 </div>
 
-<!-- Stock KPI Strip -->
-<div class="row g-3 mb-3">
+<!-- Clickable Stock KPI Strip -->
+<div class="row g-3 mb-3 cl-anim-in">
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Units In</div>
+        <button type="button" class="cl-kpi-card cl-kpi-action w-100 text-start" data-kpi-type="IN" data-kpi-reason="">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Units In</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value" id="stockKpiIn">—</div>
-        </div>
+        </button>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Units Out</div>
+        <button type="button" class="cl-kpi-card cl-kpi-action w-100 text-start" data-kpi-type="OUT" data-kpi-reason="">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Units Out</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value" id="stockKpiOut">—</div>
-        </div>
+        </button>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Sales Value</div>
+        <button type="button" class="cl-kpi-card cl-kpi-action w-100 text-start" data-kpi-type="OUT" data-kpi-reason="sale">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Sales Value</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value" id="stockKpiSales">—</div>
-        </div>
+        </button>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="cl-kpi-card">
-            <div class="cl-kpi-label">Restock Spend</div>
+        <button type="button" class="cl-kpi-card cl-kpi-action w-100 text-start" data-kpi-type="IN" data-kpi-reason="restock">
+            <div class="cl-kpi-cell-head">
+                <span class="cl-kpi-label">Restock Spend</span>
+                <span class="cl-kpi-arrow" aria-hidden="true">&rarr;</span>
+            </div>
             <div class="cl-kpi-value" id="stockKpiRestock">—</div>
-        </div>
+        </button>
     </div>
 </div>
 
