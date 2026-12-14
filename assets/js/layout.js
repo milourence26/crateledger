@@ -86,8 +86,11 @@
             } else {
                 sidebarCard.innerHTML = `
                     <div class="small fw-semibold mb-1">Guest Preview</div>
-                    <div class="text-secondary mb-2" style="font-size:0.76rem;">Sign in as demo admin in 1 click.</div>
-                    <button type="button" class="btn btn-sm cl-btn-accent w-100" data-cl-action="demo-login">Demo Login</button>
+                    <div class="text-secondary mb-2" style="font-size:0.76rem;">1-click admin or standard sign in.</div>
+                    <div class="d-grid gap-1">
+                        <button type="button" class="btn btn-sm cl-btn-accent w-100" data-cl-action="demo-login">Demo Login</button>
+                        <a href="login.php" class="btn btn-sm cl-btn-subtle w-100">Sign In Page</a>
+                    </div>
                 `;
             }
         }
@@ -111,9 +114,12 @@
             `;
         } else {
             slot.innerHTML = `
-                <button type="button" class="btn btn-sm cl-btn-subtle d-inline-flex align-items-center gap-2" data-cl-action="demo-login">
-                    <span>Demo Login</span>
-                </button>
+                <div class="d-inline-flex align-items-center gap-2">
+                    <a href="login.php" class="btn btn-sm cl-btn-subtle">Sign In</a>
+                    <button type="button" class="btn btn-sm cl-btn-accent d-none d-sm-inline-flex align-items-center" data-cl-action="demo-login">
+                        <span>Demo Login</span>
+                    </button>
+                </div>
             `;
         }
     }
