@@ -9,7 +9,7 @@ require_once __DIR__ . '/includes/layout_top.php';
 
 $categories = db()->query('SELECT id, name, code FROM categories ORDER BY name ASC')->fetchAll();
 $initialStatus = strtolower(trim((string) ($_GET['status'] ?? '')));
-if (!in_array($initialStatus, ['ok', 'alerts', 'low', 'out'], true)) {
+if (!in_array($initialStatus, ['ok', 'alerts', 'low', 'out', 'archived'], true)) {
     $initialStatus = '';
 }
 ?>
@@ -19,6 +19,12 @@ if (!in_array($initialStatus, ['ok', 'alerts', 'low', 'out'], true)) {
         <h1>Products</h1>
     </div>
     <div class="cl-page-header-actions">
+        <button type="button" class="btn cl-btn-subtle d-inline-flex align-items-center gap-2" id="exportProductsCsvBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Export CSV</span>
+        </button>
         <a href="stock.php" class="btn cl-btn-subtle">Stock Ledger</a>
         <button type="button" class="btn cl-btn-accent d-inline-flex align-items-center gap-2" id="addProductBtn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -94,6 +100,7 @@ if (!in_array($initialStatus, ['ok', 'alerts', 'low', 'out'], true)) {
                     <option value="alerts" <?= $initialStatus === 'alerts' ? 'selected' : '' ?>>Low &amp; Out</option>
                     <option value="low" <?= $initialStatus === 'low' ? 'selected' : '' ?>>Low Only</option>
                     <option value="out" <?= $initialStatus === 'out' ? 'selected' : '' ?>>Out of Stock</option>
+                    <option value="archived" <?= $initialStatus === 'archived' ? 'selected' : '' ?>>Archived</option>
                 </select>
             </div>
             <div class="col-6 col-sm-3 col-md-12 col-xl-3">

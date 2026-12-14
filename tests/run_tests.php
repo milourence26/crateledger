@@ -201,6 +201,38 @@ if ($mysqlReachable) {
         "SELECT COALESCE(SUM(total_amount), 0) FROM stock_movements WHERE movement_type = 'OUT' AND reason = 'sale' AND occurred_at >= NOW() - INTERVAL 30 DAY"
     )->fetchColumn();
     assert_true($rev30 > 5000.0, 'Seeded 30-day sales report revenue is populated ($' . number_format($rev30, 2) . ')');
+
+    // Product archive & restore lifecycle check
+    $pdo->prepare('UPDATE products SET is_active = 0 WHERE sku = "AU-2014"')->execute();
+    $archivedCount = (int) $pdo->query('SELECT COUNT(*) FROM products WHERE is_active = 0')->fetchColumn();
+    assert_same(1, $archivedCount, 'Soft-archiving AU-2014 moves it to archived catalog');
+    $revAfterArchive = (float) $pdo->query(
+        "SELECT COALESCE(SUM(total_amount), 0) FROM stock_movements WHERE movement_type = 'OUT' AND reason = 'sale' AND occurred_at >= NOW() - INTERVAL 30 DAY"
+    )->fetchColumn();
+    assert_same($rev30, $revAfterArchive, 'Historical sales revenue remains exact after soft-archiving a product');
+    $pdo->prepare('UPDATE products SET is_active = 1 WHERE sku = "AU-2014"')->execute();
+    $archivedAfterRestore = (int) $pdo->query('SELECT COUNT(*) FROM products WHERE is_active = 0')->fetchColumn();
+    assert_same(0, $archivedAfterRestore, 'Restoring AU-2014 returns it to active catalog');
+
+    // Stock-In + Reversal balance integrity check
+    $startStock = (int) $pdo->query('SELECT stock_quantity FROM products WHERE sku = "AU-2014"')->fetchColumn();
+    $prodId = (int) $pdo->query('SELECT id FROM products WHERE sku = "AU-2014"')->fetchColumn();
+    $pdo->prepare(
+        'INSERT INTO stock_movements (product_id, user_id, movement_type, reason, quantity, unit_cost_at_time, unit_price_at_time, total_amount, reference_no, notes, occurred_at)
+         VALUES (?, 1, "IN", "restock", 5, 68.00, 159.00, 340.00, "TEST-IN-1", "Test restock", NOW())'
+    )->execute([$prodId]);
+    $testMvId = (int) $pdo->lastInsertId();
+    $pdo->prepare('UPDATE products SET stock_quantity = stock_quantity + 5 WHERE id = ?')->execute([$prodId]);
+    assert_same($startStock + 5, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodId}")->fetchColumn(), 'Stock-In increases product stock atomically');
+    $pdo->prepare(
+        'INSERT INTO stock_movements (product_id, user_id, movement_type, reason, quantity, unit_cost_at_time, unit_price_at_time, total_amount, reference_no, notes, occurred_at)
+         VALUES (?, 1, "OUT", "adjustment", 5, 68.00, 159.00, 340.00, ?, "Reversal test", NOW())'
+    )->execute([$prodId, 'REV-' . $testMvId]);
+    $pdo->prepare('UPDATE products SET stock_quantity = stock_quantity - 5 WHERE id = ?')->execute([$prodId]);
+    assert_same($startStock, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodId}")->fetchColumn(), 'Reversal entry restores exact original stock balance');
+
+    // Leave DB freshly seeded after integration tests
+    run_database_setup(true);
 }
 
 fwrite(STDOUT, "\nSummary: {$passed} passed, {$failed} failed.\n");

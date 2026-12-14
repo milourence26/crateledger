@@ -16,8 +16,8 @@ flowchart LR
 
 ## Key Features
 
-- **Product & Category CRUD:** Search, filter (including category drill-downs), sort, paginate, create, edit, and delete with dual client + server validation, live unit margin preview, guarded category deletion, report-safe product soft-archiving, and a slide-over **Product Movement History** drawer.
-- **Transactional Stock-In & Stock-Out Ledger:** Atomic MySQL transactions (`FOR UPDATE`) prevent race conditions and negative stock balances, paired with live projected-balance previews and full audit trails.
+- **Product & Category CRUD:** Search, filter (including category drill-downs and **Archived** product view with 1-click **Restore**), sort, paginate, create, edit, and delete with dual client + server validation, optional MIME-validated photo uploads, live unit margin preview, guarded category deletion, **Inventory Stock Sheet CSV export**, and a slide-over **Product Movement History** drawer.
+- **Transactional Stock-In & Stock-Out Ledger:** Atomic MySQL transactions (`FOR UPDATE`) prevent race conditions and negative stock balances, paired with live projected-balance previews, full audit trails, and **1-click accounting reversal** entries (`REV-#`) for safely undoing typos.
 - **Live Low-Stock Notifications:** Header alert drawer and filterable Dashboard alert card (`All` / `Low` / `Out`) with 1-click **Restock** shortcuts pre-filling the exact SKU and suggested quantity.
 - **Interactive Dashboard & Sales Reports:** Unified 5-metric KPI strip, Stock Overview Heatmap/List toggle, dual-bar Stock-In/Out + Net Stock SVG chart, Sales Reports with date/category filters, print layout, and formula-injection-safe CSV export.
 - **Interactive Operations Flow, Multi-Currency & Light/Dark Theme:** One-click topbar **Operations Flow** pipeline viewer, live **Multi-Currency switcher** (`USD $`, `PHP ₱`, `EUR €`, `GBP £`, `JPY ¥`, `SGD S$`) with base-USD storage, and a persistent Light/Dark mode toggle with WCAG 2.2 AA contrast.

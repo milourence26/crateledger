@@ -54,10 +54,11 @@ try {
         $categoryId = filter_var($_GET['category_id'] ?? null, FILTER_VALIDATE_INT);
         $status = strtolower(trim((string) ($_GET['status'] ?? '')));
         $sort = strtolower(trim((string) ($_GET['sort'] ?? 'name_asc')));
+        $format = strtolower(trim((string) ($_GET['format'] ?? 'json')));
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = min(50, max(5, (int) ($_GET['per_page'] ?? 10)));
 
-        $where = ['p.is_active = 1'];
+        $where = [$status === 'archived' ? 'p.is_active = 0' : 'p.is_active = 1'];
         $params = [];
 
         if ($search !== '') {
@@ -92,6 +93,61 @@ try {
             default => 'p.name ASC',
         };
 
+        // Inventory Stock Sheet CSV Export (multi-currency + formula-injection safe)
+        if ($format === 'csv') {
+            $csvStmt = $pdo->prepare("
+                SELECT
+                    p.sku, p.name, c.name AS category_name, p.supplier_name,
+                    p.unit_label, p.unit_cost, p.unit_price,
+                    p.stock_quantity, p.reorder_level, p.is_active
+                FROM products p
+                INNER JOIN categories c ON c.id = p.category_id
+                WHERE {$whereSql}
+                ORDER BY {$orderBy}
+            ");
+            $csvStmt->execute($params);
+            $rows = $csvStmt->fetchAll();
+
+            $cur = current_currency();
+            $dec = $cur['decimals'];
+            $filename = sprintf('crateledger-inventory-%s-%s.csv', strtolower($cur['code']), date('Y-m-d'));
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('X-Content-Type-Options: nosniff');
+
+            $out = fopen('php://output', 'w');
+            if ($out !== false) {
+                fputcsv($out, [
+                    'SKU', 'Product', 'Category', 'Supplier', 'Status',
+                    'Stock Qty', 'Unit', 'Reorder Level', 'Currency',
+                    'Unit Cost', 'Selling Price', 'Stock Cost Value'
+                ]);
+                foreach ($rows as $row) {
+                    $qty = (int) $row['stock_quantity'];
+                    $reorder = (int) $row['reorder_level'];
+                    $stLabel = ((int) $row['is_active'] === 0)
+                        ? 'Archived'
+                        : product_stock_status($qty, $reorder)['label'];
+                    fputcsv($out, [
+                        sanitize_csv_cell($row['sku']),
+                        sanitize_csv_cell($row['name']),
+                        sanitize_csv_cell($row['category_name']),
+                        sanitize_csv_cell($row['supplier_name']),
+                        $stLabel,
+                        $qty,
+                        sanitize_csv_cell($row['unit_label']),
+                        $reorder,
+                        $cur['code'],
+                        number_format(convert_currency($row['unit_cost']), $dec, '.', ''),
+                        number_format(convert_currency($row['unit_price']), $dec, '.', ''),
+                        number_format(convert_currency((float) $row['unit_cost'] * $qty), $dec, '.', ''),
+                    ]);
+                }
+                fclose($out);
+            }
+            exit;
+        }
+
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM products p WHERE {$whereSql}");
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
@@ -103,7 +159,7 @@ try {
             SELECT
                 p.id, p.category_id, p.sku, p.name, p.unit_label,
                 p.unit_cost, p.unit_price, p.stock_quantity, p.reorder_level,
-                p.supplier_name, p.image_path, p.description, p.updated_at,
+                p.supplier_name, p.image_path, p.description, p.is_active, p.updated_at,
                 c.name AS category_name, c.code AS category_code,
                 (SELECT COUNT(*) FROM stock_movements sm WHERE sm.product_id = p.id) AS movement_count
             FROM products p
@@ -118,12 +174,12 @@ try {
 
         $summary = $pdo->query("
             SELECT
-                COUNT(*) AS total_active,
-                SUM(CASE WHEN stock_quantity = 0 THEN 1 ELSE 0 END) AS out_count,
-                SUM(CASE WHEN stock_quantity > 0 AND stock_quantity <= reorder_level THEN 1 ELSE 0 END) AS low_count,
-                COALESCE(SUM(stock_quantity * unit_cost), 0) AS inventory_value
+                SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS total_active,
+                SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END) AS archived_count,
+                SUM(CASE WHEN is_active = 1 AND stock_quantity = 0 THEN 1 ELSE 0 END) AS out_count,
+                SUM(CASE WHEN is_active = 1 AND stock_quantity > 0 AND stock_quantity <= reorder_level THEN 1 ELSE 0 END) AS low_count,
+                COALESCE(SUM(CASE WHEN is_active = 1 THEN stock_quantity * unit_cost ELSE 0 END), 0) AS inventory_value
             FROM products
-            WHERE is_active = 1
         ")->fetch();
 
         json_response([
@@ -142,6 +198,7 @@ try {
 
     require_csrf_or_fail();
     $input = read_json_input();
+    $action = strtolower(trim((string) ($_GET['action'] ?? $input['action'] ?? '')));
     $effectiveMethod = $method;
     if ($method === 'POST' && !empty($input['_method'])) {
         $override = strtoupper(trim((string) $input['_method']));
@@ -150,6 +207,25 @@ try {
         }
     }
     require_write_access($effectiveMethod === 'DELETE');
+
+    if ($method === 'POST' && $action === 'restore') {
+        $id = filter_var($input['id'] ?? ($_GET['id'] ?? null), FILTER_VALIDATE_INT);
+        if ($id === false || $id <= 0) {
+            json_response(['ok' => false, 'error' => 'Valid product ID is required.'], 400);
+        }
+        $check = $pdo->prepare('SELECT id, name FROM products WHERE id = ? AND is_active = 0 LIMIT 1');
+        $check->execute([$id]);
+        $archived = $check->fetch();
+        if (!$archived) {
+            json_response(['ok' => false, 'error' => 'Archived product not found.'], 404);
+        }
+        $pdo->prepare('UPDATE products SET is_active = 1 WHERE id = ?')->execute([$id]);
+        json_response([
+            'ok' => true,
+            'message' => "\"{$archived['name']}\" restored to active catalog.",
+            'low_stock_count' => count_low_stock_products($pdo),
+        ]);
+    }
 
     if ($effectiveMethod === 'POST') {
         $validated = validate_product_payload($input);

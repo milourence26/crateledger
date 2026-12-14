@@ -26,6 +26,8 @@
     };
 
     let productsList = [];
+    let movementsCache = [];
+    let pendingReverseId = null;
     let currentPage = 1;
 
     const tbody = document.getElementById('stockTableBody');
@@ -48,6 +50,10 @@
     const mvQuantity = document.getElementById('mvQuantity');
     const mvUnitPrice = document.getElementById('mvUnitPrice');
     const previewBox = document.getElementById('stockBalancePreview');
+    const reverseModalEl = document.getElementById('reverseMovementModal');
+    const reverseModal = reverseModalEl ? new window.bootstrap.Modal(reverseModalEl) : null;
+    const reverseLabelEl = document.getElementById('reverseMovementLabel');
+    const confirmReverseBtn = document.getElementById('confirmReverseBtn');
 
     bindLiveClear(form);
 
@@ -138,8 +144,9 @@
 
         try {
             const res = await request(`api/stock.php?${params.toString()}`);
+            movementsCache = res.movements || [];
             renderSummary(res.summary || {});
-            renderTable(res.movements || []);
+            renderTable(movementsCache);
             renderPagination(res.pagination || { page: 1, total: 0, total_pages: 1, per_page: 12 });
             if (window.CLLayout && typeof res.low_stock_count !== 'undefined') {
                 window.CLLayout.updateAlertBadge(res.low_stock_count);
@@ -174,7 +181,7 @@
         if (rows.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="cl-empty-state">
+                    <td colspan="8" class="cl-empty-state">
                         <div class="fw-semibold text-dark mb-1">No stock movements found</div>
                         <p class="small mb-0">Adjust your date or type filters, or record a new stock entry.</p>
                     </td>
@@ -183,10 +190,19 @@
             return;
         }
 
+        const reversedRefs = new Set(rows.map((r) => r.reference_no || '').filter((ref) => ref.startsWith('REV-')));
+
         tbody.innerHTML = rows.map((m) => {
             const isIn = m.movement_type === 'IN';
             const tagClass = isIn ? 'cl-status-ok' : 'cl-status-danger';
             const sign = isIn ? '+' : '-';
+            const isReversal = (m.reference_no || '').startsWith('REV-');
+            const alreadyReversed = reversedRefs.has(`REV-${m.id}`);
+            const actionCell = isReversal
+                ? '<span class="small text-secondary">Reversal</span>'
+                : (alreadyReversed
+                    ? '<span class="small text-secondary">Reversed</span>'
+                    : `<button type="button" class="btn btn-sm cl-btn-subtle" data-reverse-mv="${Number(m.id)}">Reverse</button>`);
             return `
                 <tr>
                     <td class="text-nowrap small text-secondary cl-num">${escapeHtml(formatOccurred(m.occurred_at))}</td>
@@ -209,6 +225,7 @@
                         ${m.notes ? `<div class="cl-cell-sub">${escapeHtml(m.notes)}</div>` : '<div class="cl-cell-sub">—</div>'}
                     </td>
                     <td class="small text-secondary">${escapeHtml(m.recorded_by)}</td>
+                    <td class="text-end text-nowrap">${actionCell}</td>
                 </tr>
             `;
         }).join('');
@@ -299,6 +316,40 @@
         const page = Number(btn.getAttribute('data-page'));
         if (page > 0) loadMovements(page);
     });
+
+    tbody.addEventListener('click', (ev) => {
+        const revBtn = ev.target.closest('[data-reverse-mv]');
+        if (!revBtn || !reverseModal) return;
+        const id = Number(revBtn.getAttribute('data-reverse-mv'));
+        const mv = movementsCache.find((x) => Number(x.id) === id);
+        if (!mv) return;
+        pendingReverseId = id;
+        const opp = mv.movement_type === 'IN' ? `deduct ${mv.quantity}` : `restore ${mv.quantity}`;
+        reverseLabelEl.textContent = `${mv.reference_no || '#' + id} (${mv.sku} — will ${opp} ${mv.unit_label})`;
+        reverseModal.show();
+    });
+
+    if (confirmReverseBtn) {
+        confirmReverseBtn.addEventListener('click', async () => {
+            if (!pendingReverseId) return;
+            setButtonLoading(confirmReverseBtn, true, 'Reversing...');
+            try {
+                const res = await request('api/stock.php?action=reverse', {
+                    method: 'POST',
+                    body: { id: pendingReverseId, action: 'reverse' }
+                });
+                reverseModal.hide();
+                window.CLToast.show(res.message || 'Movement reversed.', 'success');
+                await Promise.all([loadProductsDropdown(), loadMovements(currentPage)]);
+            } catch (err) {
+                reverseModal.hide();
+                window.CLToast.show(err.message || 'Unable to reverse movement.', 'warning');
+            } finally {
+                pendingReverseId = null;
+                setButtonLoading(confirmReverseBtn, false);
+            }
+        });
+    }
 
     form.addEventListener('submit', async (ev) => {
         ev.preventDefault();

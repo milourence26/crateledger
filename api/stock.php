@@ -140,6 +140,107 @@ try {
         require_csrf_or_fail();
         require_write_access(false);
         $input = read_json_input();
+        $action = strtolower(trim((string) ($_GET['action'] ?? $input['action'] ?? '')));
+
+        // 1-Click Accounting Reversal (posts an offsetting adjustment entry atomically)
+        if ($action === 'reverse') {
+            $mvId = filter_var($input['id'] ?? ($_GET['id'] ?? null), FILTER_VALIDATE_INT);
+            if ($mvId === false || $mvId <= 0) {
+                json_response(['ok' => false, 'error' => 'Valid movement ID is required.'], 400);
+            }
+
+            $pdo->beginTransaction();
+            try {
+                $origStmt = $pdo->prepare('SELECT * FROM stock_movements WHERE id = ? LIMIT 1');
+                $origStmt->execute([$mvId]);
+                $orig = $origStmt->fetch();
+                if (!$orig) {
+                    $pdo->rollBack();
+                    json_response(['ok' => false, 'error' => 'Stock movement not found.'], 404);
+                }
+
+                $origRef = (string) ($orig['reference_no'] ?? '');
+                if (str_starts_with($origRef, 'REV-')) {
+                    $pdo->rollBack();
+                    json_response(['ok' => false, 'error' => 'Reversal entries cannot be reversed again.'], 409);
+                }
+
+                $revRef = 'REV-' . $mvId;
+                $alreadyStmt = $pdo->prepare('SELECT id FROM stock_movements WHERE reference_no = ? LIMIT 1');
+                $alreadyStmt->execute([$revRef]);
+                if ($alreadyStmt->fetch()) {
+                    $pdo->rollBack();
+                    json_response(['ok' => false, 'error' => "Movement #{$mvId} has already been reversed."], 409);
+                }
+
+                $lockStmt = $pdo->prepare(
+                    'SELECT id, sku, name, unit_label, stock_quantity, reorder_level FROM products WHERE id = ? FOR UPDATE'
+                );
+                $lockStmt->execute([(int) $orig['product_id']]);
+                $product = $lockStmt->fetch();
+                if (!$product) {
+                    $pdo->rollBack();
+                    json_response(['ok' => false, 'error' => 'Linked product no longer exists.'], 404);
+                }
+
+                $revType = $orig['movement_type'] === 'IN' ? 'OUT' : 'IN';
+                $qty = (int) $orig['quantity'];
+                $currentQty = (int) $product['stock_quantity'];
+                $newQty = $revType === 'IN' ? $currentQty + $qty : $currentQty - $qty;
+
+                if ($newQty < 0) {
+                    $pdo->rollBack();
+                    json_response([
+                        'ok' => false,
+                        'error' => "Cannot reverse Stock-In #{$mvId}: only {$currentQty} {$product['unit_label']} remain on hand.",
+                    ], 422);
+                }
+
+                $note = $origRef !== ''
+                    ? "Reversal of #{$mvId} ({$origRef})"
+                    : "Reversal of movement #{$mvId}";
+
+                $insStmt = $pdo->prepare(
+                    'INSERT INTO stock_movements
+                     (product_id, user_id, movement_type, reason, quantity, unit_cost_at_time, unit_price_at_time, total_amount, reference_no, notes, occurred_at)
+                     VALUES (?, ?, ?, "adjustment", ?, ?, ?, ?, ?, ?, NOW())'
+                );
+                $insStmt->execute([
+                    (int) $orig['product_id'],
+                    current_user_id(),
+                    $revType,
+                    $qty,
+                    (float) $orig['unit_cost_at_time'],
+                    (float) $orig['unit_price_at_time'],
+                    (float) $orig['total_amount'],
+                    $revRef,
+                    $note,
+                ]);
+                $revId = (int) $pdo->lastInsertId();
+
+                $pdo->prepare('UPDATE products SET stock_quantity = ? WHERE id = ?')
+                    ->execute([$newQty, (int) $orig['product_id']]);
+                $pdo->commit();
+
+                $lowStockCount = (int) $pdo->query(
+                    'SELECT COUNT(*) FROM products WHERE is_active = 1 AND stock_quantity <= reorder_level'
+                )->fetchColumn();
+
+                json_response([
+                    'ok' => true,
+                    'id' => $revId,
+                    'reference_no' => $revRef,
+                    'new_stock' => $newQty,
+                    'low_stock_count' => $lowStockCount,
+                    'message' => "Reversed movement #{$mvId} ({$revRef}). New {$product['sku']} balance: {$newQty} {$product['unit_label']}.",
+                ], 201);
+            } catch (Throwable $txErr) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                throw $txErr;
+            }
+        }
 
         $validated = validate_stock_movement_payload($input);
         if ($validated['errors'] !== []) {

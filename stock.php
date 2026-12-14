@@ -118,11 +118,12 @@ require_once __DIR__ . '/includes/layout_top.php';
                     <th scope="col" class="text-end">Total Value</th>
                     <th scope="col">Reference &amp; Notes</th>
                     <th scope="col">Recorded By</th>
+                    <th scope="col" class="text-end">Action</th>
                 </tr>
             </thead>
             <tbody id="stockTableBody">
                 <tr>
-                    <td colspan="7" class="cl-empty-state small">Loading stock movements...</td>
+                    <td colspan="8" class="cl-empty-state small">Loading stock movements...</td>
                 </tr>
             </tbody>
         </table>
@@ -203,6 +204,26 @@ require_once __DIR__ . '/includes/layout_top.php';
                     <button type="submit" class="btn cl-btn-accent" id="stockSubmitBtn">Record Movement</button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reverse Movement Confirmation Modal -->
+<div class="modal fade" id="reverseMovementModal" tabindex="-1" aria-labelledby="reverseMovementTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title h5 fw-bold" id="reverseMovementTitle">Reverse Stock Movement</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Post an offsetting adjustment entry to reverse <strong id="reverseMovementLabel">this movement</strong>?</p>
+                <p class="small text-secondary mb-0">The original record stays in the ledger for audit traceability while stock balance is restored atomically.</p>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn cl-btn-subtle" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn cl-btn-primary" id="confirmReverseBtn">Confirm Reversal</button>
+            </div>
         </div>
     </div>
 </div>

@@ -170,7 +170,26 @@
         }
 
         tbody.innerHTML = rows.map((p) => {
+            const isArchived = Number(p.is_active ?? 1) === 0;
             const suggested = Math.max(Number(p.reorder_level) * 2 - Number(p.stock_quantity), 5);
+            const statusHtml = isArchived
+                ? '<span class="cl-status-tag cl-status-neutral">Archived</span>'
+                : getStatusTag(p.stock_quantity, p.reorder_level);
+            const actionsHtml = isArchived
+                ? `
+                    <div class="d-inline-flex gap-1">
+                        <button type="button" class="btn btn-sm cl-btn-subtle" data-history-prod="${Number(p.id)}">History</button>
+                        <button type="button" class="btn btn-sm cl-btn-accent" data-restore-prod="${Number(p.id)}">Restore</button>
+                    </div>
+                `
+                : `
+                    <div class="d-inline-flex gap-1">
+                        <button type="button" class="btn btn-sm cl-btn-subtle" data-history-prod="${Number(p.id)}" title="View stock history">History</button>
+                        <a href="stock.php?restock=${Number(p.id)}&qty=${suggested}" class="btn btn-sm cl-btn-subtle" title="Record stock-in">Restock</a>
+                        <button type="button" class="btn btn-sm cl-btn-subtle" data-edit-prod="${Number(p.id)}">Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-delete-prod="${Number(p.id)}">Delete</button>
+                    </div>
+                `;
             return `
                 <tr>
                     <td><span class="cl-code-tag">${escapeHtml(p.sku)}</span></td>
@@ -194,15 +213,8 @@
                         <div class="fw-semibold">${Number(p.stock_quantity).toLocaleString()} <span class="text-secondary fw-normal small">${escapeHtml(p.unit_label)}</span></div>
                         <div class="cl-cell-sub">Reorder &le; ${Number(p.reorder_level)}</div>
                     </td>
-                    <td>${getStatusTag(p.stock_quantity, p.reorder_level)}</td>
-                    <td class="text-end text-nowrap">
-                        <div class="d-inline-flex gap-1">
-                            <button type="button" class="btn btn-sm cl-btn-subtle" data-history-prod="${Number(p.id)}" title="View stock history">History</button>
-                            <a href="stock.php?restock=${Number(p.id)}&qty=${suggested}" class="btn btn-sm cl-btn-subtle" title="Record stock-in">Restock</a>
-                            <button type="button" class="btn btn-sm cl-btn-subtle" data-edit-prod="${Number(p.id)}">Edit</button>
-                            <button type="button" class="btn btn-sm btn-outline-danger" data-delete-prod="${Number(p.id)}">Delete</button>
-                        </div>
-                    </td>
+                    <td>${statusHtml}</td>
+                    <td class="text-end text-nowrap">${actionsHtml}</td>
                 </tr>
             `;
         }).join('');
@@ -325,6 +337,17 @@
     }
 
     document.getElementById('addProductBtn').addEventListener('click', openCreateModal);
+    const exportCsvBtn = document.getElementById('exportProductsCsvBtn');
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', () => {
+            const params = new URLSearchParams({ format: 'csv', sort: sortSelect.value });
+            if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
+            if (categoryFilter.value) params.set('category_id', categoryFilter.value);
+            if (statusFilter.value) params.set('status', statusFilter.value);
+            window.location.href = `api/products.php?${params.toString()}`;
+            window.CLToast.show('Downloading inventory stock sheet CSV...', 'info');
+        });
+    }
     searchInput.addEventListener('input', debounce(() => loadProducts(1), 220));
     categoryFilter.addEventListener('change', () => loadProducts(1));
     statusFilter.addEventListener('change', () => loadProducts(1));
@@ -424,7 +447,24 @@
         }
     }
 
-    tbody.addEventListener('click', (ev) => {
+    tbody.addEventListener('click', async (ev) => {
+        const restoreBtn = ev.target.closest('[data-restore-prod]');
+        if (restoreBtn) {
+            const id = Number(restoreBtn.getAttribute('data-restore-prod'));
+            setButtonLoading(restoreBtn, true, 'Restoring...');
+            try {
+                const res = await request('api/products.php?action=restore', {
+                    method: 'POST',
+                    body: { id, action: 'restore' }
+                });
+                window.CLToast.show(res.message || 'Product restored.', 'success');
+                await loadProducts(currentPage);
+            } catch (err) {
+                window.CLToast.show(err.message || 'Could not restore product.', 'danger');
+                setButtonLoading(restoreBtn, false);
+            }
+            return;
+        }
         const histBtn = ev.target.closest('[data-history-prod]');
         if (histBtn) {
             openHistoryDrawer(histBtn.getAttribute('data-history-prod'));

@@ -156,6 +156,13 @@ h1, h2, h3, h4, h5, h6,
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 14px 10px;
+  padding-right: 2.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .form-control:focus,
