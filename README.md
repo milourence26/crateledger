@@ -27,7 +27,7 @@ flowchart LR
 
 - **Backend:** PHP 8.2+ (Native PDO / `pdo_mysql`, Sessions, CSRF, `password_hash`)
 - **Database:** MySQL 8.0+ / MariaDB 10.4+ (InnoDB, `utf8mb4`)
-- **Frontend:** Vanilla JavaScript (ES6+), Semantic HTML5, Custom CSS3 (`Manrope` + `JetBrains Mono`), Bootstrap 5.3
+- **Frontend:** Vanilla JavaScript (ES6+), Semantic HTML5, Custom CSS3 (`Manrope` + `IBM Plex Mono`), Bootstrap 5.3
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`)
 
 ## Quick Start (3 Steps)

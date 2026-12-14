@@ -70,10 +70,10 @@
   --cl-shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.05), 0 1px 2px rgba(24, 24, 27, 0.03);
   --cl-shadow-md: 0 10px 26px rgba(24, 24, 27, 0.10);
 
-  /* Typography: Manrope + JetBrains Mono */
+  /* Typography: Manrope + IBM Plex Mono */
   --cl-font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cl-font-heading: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cl-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --bs-body-font-family: var(--cl-font-body);
   --bs-body-color: var(--cl-text);

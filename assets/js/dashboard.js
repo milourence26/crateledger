@@ -90,7 +90,7 @@
             const val = Math.round(yBarMax * t);
             return `
                 <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--cl-chart-grid)" stroke-width="1"/>
-                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--cl-chart-axis)" font-family="JetBrains Mono, monospace">${val}</text>
+                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--cl-chart-axis)" font-family="IBM Plex Mono, monospace">${val}</text>
             `;
         }).join('');
 
