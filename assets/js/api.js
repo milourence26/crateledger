@@ -80,12 +80,52 @@
         return div.innerHTML;
     }
 
-    function formatCurrency(value) {
-        const num = Number(value || 0);
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD'
-        }).format(num);
+    function getCurrency() {
+        const meta = document.querySelector('meta[name="cl-currency"]');
+        if (meta) {
+            try {
+                const parsed = JSON.parse(meta.getAttribute('content') || '');
+                if (parsed && parsed.code && parsed.rate) return parsed;
+            } catch (e) {}
+        }
+        return { code: 'USD', symbol: '$', rate: 1, decimals: 2 };
+    }
+
+    function toDisplayAmount(usdValue) {
+        const cur = getCurrency();
+        return Number(usdValue || 0) * Number(cur.rate || 1);
+    }
+
+    function toBaseUsd(displayValue) {
+        const cur = getCurrency();
+        const rate = Number(cur.rate || 1);
+        return rate > 0 ? Number(displayValue || 0) / rate : Number(displayValue || 0);
+    }
+
+    function formatCurrency(usdValue, decimalsOverride = null) {
+        const cur = getCurrency();
+        const converted = toDisplayAmount(usdValue);
+        const decimals = decimalsOverride !== null ? decimalsOverride : Number(cur.decimals ?? 2);
+        const sign = converted < 0 ? '-' : '';
+        const formatted = new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        }).format(Math.abs(converted));
+        return `${sign}${cur.symbol}${formatted}`;
+    }
+
+    function formatCompactCurrency(usdValue) {
+        const cur = getCurrency();
+        const val = toDisplayAmount(usdValue);
+        const abs = Math.abs(val);
+        const sign = val < 0 ? '-' : '';
+        if (abs >= 1000000) {
+            return `${sign}${cur.symbol}${(abs / 1000000).toFixed(1)}M`;
+        }
+        if (abs >= 1000) {
+            return `${sign}${cur.symbol}${(abs / 1000).toFixed(1)}k`;
+        }
+        return `${sign}${cur.symbol}${Math.round(abs)}`;
     }
 
     function debounce(fn, wait = 240) {
@@ -102,7 +142,11 @@
         setCsrfToken,
         setButtonLoading,
         escapeHtml,
+        getCurrency,
+        toDisplayAmount,
+        toBaseUsd,
         formatCurrency,
+        formatCompactCurrency,
         debounce
     };
 })(window);

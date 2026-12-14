@@ -169,8 +169,8 @@ require_once __DIR__ . '/includes/layout_top.php';
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-6 col-md-4">
-                            <label for="mvUnitPrice" class="form-label fw-medium">Unit Price ($)</label>
-                            <input type="number" step="0.01" min="0" class="form-control cl-num" id="mvUnitPrice" name="unit_price_at_time" placeholder="Auto">
+                            <label for="mvUnitPrice" class="form-label fw-medium">Unit Price (<?= e($activeCurrency['symbol']) ?>)</label>
+                            <input type="number" step="<?= $activeCurrency['decimals'] === 0 ? '1' : '0.01' ?>" min="0" class="form-control cl-num" id="mvUnitPrice" name="unit_price_at_time" placeholder="Auto">
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-12 col-md-4">

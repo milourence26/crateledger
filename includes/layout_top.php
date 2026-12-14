@@ -9,6 +9,8 @@ $activeNav = $activeNav ?? 'dashboard';
 $currentUser = current_user();
 $csrfToken = csrf_token();
 $flashToast = consume_flash();
+$activeCurrency = current_currency();
+$allCurrencies = supported_currencies();
 
 $navCounts = ['alerts' => 0, 'products' => 0, 'categories' => 0, 'in' => 0, 'out' => 0];
 try {
@@ -97,6 +99,7 @@ $renderNavLinks = static function () use ($navItems, $activeNav): void {
     <title><?= e($pageTitle) ?> — <?= e(APP_NAME) ?></title>
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
     <meta name="csrf-token" content="<?= e($csrfToken) ?>">
+    <meta name="cl-currency" content="<?= e(json_encode($activeCurrency)) ?>">
     <script>
         (function () {
             try {
@@ -225,6 +228,15 @@ $renderNavLinks = static function () use ($navItems, $activeNav): void {
             </form>
 
             <div class="cl-topbar-actions">
+                <label for="currencySwitcher" class="visually-hidden">Display currency</label>
+                <select id="currencySwitcher" class="form-select form-select-sm cl-currency-select" aria-label="Select display currency" title="Display currency">
+                    <?php foreach ($allCurrencies as $cur): ?>
+                        <option value="<?= e($cur['code']) ?>" <?= $cur['code'] === $activeCurrency['code'] ? 'selected' : '' ?>>
+                            <?= e($cur['code'] . ' ' . $cur['symbol']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+
                 <button type="button" class="cl-icon-btn" data-bs-toggle="modal" data-bs-target="#operationsFlowModal" aria-label="Inventory operations flow" title="Operations Flow">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/>

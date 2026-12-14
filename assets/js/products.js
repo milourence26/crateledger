@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const { request, escapeHtml, formatCurrency, setButtonLoading, debounce } = window.CLApi;
+    const { request, escapeHtml, getCurrency, toDisplayAmount, toBaseUsd, formatCurrency, setButtonLoading, debounce } = window.CLApi;
     const { clearErrors, applyErrors, bindLiveClear } = window.CLValidation;
 
     let currentPage = 1;
@@ -45,15 +45,17 @@
     bindLiveClear(form);
 
     function updateMarginPreview() {
+        const cur = getCurrency();
         const cost = parseFloat(form.unit_cost.value || '0') || 0;
         const price = parseFloat(form.unit_price.value || '0') || 0;
-        const profit = price - cost;
-        const pct = price > 0 ? ((profit / price) * 100).toFixed(1) : '0.0';
-        const isNegative = profit < 0;
+        const profitDisplay = price - cost;
+        const pct = price > 0 ? ((profitDisplay / price) * 100).toFixed(1) : '0.0';
+        const isNegative = profitDisplay < 0;
+        const formattedProfit = formatCurrency(toBaseUsd(profitDisplay));
         marginPreview.classList.toggle('is-error', isNegative);
         marginPreview.innerHTML = `
-            <span class="${isNegative ? '' : 'text-secondary'}">Unit margin preview</span>
-            <strong class="cl-num">${formatCurrency(profit)} (${pct}%)</strong>
+            <span class="${isNegative ? '' : 'text-secondary'}">Unit margin preview (${escapeHtml(cur.code)})</span>
+            <strong class="cl-num">${formattedProfit} (${pct}%)</strong>
         `;
     }
 
@@ -261,8 +263,9 @@
         form.name.value = p.name || '';
         form.category_id.value = String(p.category_id || '');
         form.supplier_name.value = p.supplier_name || '';
-        form.unit_cost.value = Number(p.unit_cost).toFixed(2);
-        form.unit_price.value = Number(p.unit_price).toFixed(2);
+        const cur = getCurrency();
+        form.unit_cost.value = toDisplayAmount(p.unit_cost).toFixed(Number(cur.decimals ?? 2));
+        form.unit_price.value = toDisplayAmount(p.unit_price).toFixed(Number(cur.decimals ?? 2));
         form.stock_quantity.value = String(p.stock_quantity);
         form.reorder_level.value = String(p.reorder_level);
         form.unit_label.value = p.unit_label || 'pcs';
@@ -455,7 +458,11 @@
         }
 
         const formData = new FormData();
-        Object.entries(payload).forEach(([k, v]) => formData.append(k, String(v)));
+        const basePayload = Object.assign({}, payload, {
+            unit_cost: toBaseUsd(payload.unit_cost).toFixed(2),
+            unit_price: toBaseUsd(payload.unit_price).toFixed(2)
+        });
+        Object.entries(basePayload).forEach(([k, v]) => formData.append(k, String(v)));
         formData.append('remove_image', removeImageInput.value || '0');
         if (id) {
             formData.append('id', id);

@@ -195,6 +195,25 @@
     }
     syncThemeIcons();
 
+    // Live Currency Switcher
+    const currencySelect = document.getElementById('currencySwitcher');
+    if (currencySelect) {
+        currencySelect.addEventListener('change', async () => {
+            const code = currencySelect.value;
+            currencySelect.disabled = true;
+            try {
+                await request('api/currency.php', {
+                    method: 'POST',
+                    body: { code }
+                });
+                window.location.reload();
+            } catch (err) {
+                currencySelect.disabled = false;
+                window.CLToast.show(err.message || 'Could not switch currency.', 'danger');
+            }
+        });
+    }
+
     window.CLLayout = {
         refreshAlerts: loadLowStockDrawer,
         updateAlertBadge

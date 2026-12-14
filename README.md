@@ -20,7 +20,7 @@ flowchart LR
 - **Transactional Stock-In & Stock-Out Ledger:** Atomic MySQL transactions (`FOR UPDATE`) prevent race conditions and negative stock balances, paired with live projected-balance previews and full audit trails.
 - **Live Low-Stock Notifications:** Header alert drawer and filterable Dashboard alert card (`All` / `Low` / `Out`) with 1-click **Restock** shortcuts pre-filling the exact SKU and suggested quantity.
 - **Interactive Dashboard & Sales Reports:** Unified 5-metric KPI strip, Stock Overview Heatmap/List toggle, dual-bar Stock-In/Out + Net Stock SVG chart, Sales Reports with date/category filters, print layout, and formula-injection-safe CSV export.
-- **Interactive Operations Flow & Light/Dark Theme:** One-click topbar **Operations Flow** pipeline viewer showing live counts at every stage, plus a persistent Light/Dark mode toggle with WCAG 2.2 AA contrast.
+- **Interactive Operations Flow, Multi-Currency & Light/Dark Theme:** One-click topbar **Operations Flow** pipeline viewer, live **Multi-Currency switcher** (`USD $`, `PHP ₱`, `EUR €`, `GBP £`, `JPY ¥`, `SGD S$`) with base-USD storage, and a persistent Light/Dark mode toggle with WCAG 2.2 AA contrast.
 - **Non-Blocking Demo Login + Optional Strict Auth/RBAC:** Opens into Guest Preview by default so reviewers are never blocked, with 1-click **Demo Login**, sliding-window login rate limiting, CSRF protection, and an optional `APP_REQUIRE_AUTH=true` flag for strict login & Admin/Staff RBAC enforcement.
 
 ## Tech Stack

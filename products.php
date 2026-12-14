@@ -168,13 +168,13 @@ if ($initialStatus === 'low') {
                         </div>
 
                         <div class="col-6 col-md-3">
-                            <label for="productCost" class="form-label fw-medium">Unit Cost ($) <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" class="form-control cl-num" id="productCost" name="unit_cost" placeholder="0.00" required>
+                            <label for="productCost" class="form-label fw-medium">Unit Cost (<?= e($activeCurrency['symbol']) ?>) <span class="text-danger">*</span></label>
+                            <input type="number" step="<?= $activeCurrency['decimals'] === 0 ? '1' : '0.01' ?>" min="0" class="form-control cl-num" id="productCost" name="unit_cost" placeholder="0.00" required>
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-6 col-md-3">
-                            <label for="productPrice" class="form-label fw-medium">Selling Price ($) <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" min="0" class="form-control cl-num" id="productPrice" name="unit_price" placeholder="0.00" required>
+                            <label for="productPrice" class="form-label fw-medium">Selling Price (<?= e($activeCurrency['symbol']) ?>) <span class="text-danger">*</span></label>
+                            <input type="number" step="<?= $activeCurrency['decimals'] === 0 ? '1' : '0.01' ?>" min="0" class="form-control cl-num" id="productPrice" name="unit_price" placeholder="0.00" required>
                             <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-4 col-md-2">

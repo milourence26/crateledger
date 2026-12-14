@@ -152,6 +152,15 @@ assert_true(!$oversizeImg['ok'], 'Image upload validator rejects images over 2 M
 $badMimeImg = validate_image_upload_meta(['error' => UPLOAD_ERR_OK, 'size' => 4096], 'text/x-php');
 assert_true(!$badMimeImg['ok'], 'Image upload validator rejects non-image MIME types');
 
+// 7e. Multi-currency conversion & formatting checks
+assert_same('$100.00', format_currency(100, 'USD'), 'Currency formatter formats USD with 2 decimals');
+assert_same('₱5,850.00', format_currency(100, 'PHP'), 'Currency formatter converts and formats PHP accurately');
+assert_same('¥15,300', format_currency(100, 'JPY'), 'Currency formatter formats JPY with 0 decimals');
+assert_same('-€92.00', format_currency(-100, 'EUR'), 'Currency formatter handles negative EUR amounts cleanly');
+assert_true(!set_current_currency('INVALID'), 'set_current_currency rejects unsupported currency codes');
+assert_true(set_current_currency('SGD') && current_currency_code() === 'SGD', 'set_current_currency switches active session currency');
+set_current_currency('USD');
+
 // 8. Live MySQL integration tests (when MySQL is reachable)
 fwrite(STDOUT, "\n=== CrateLedger MySQL Integration Tests ===\n");
 $mysqlReachable = false;

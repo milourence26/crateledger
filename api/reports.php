@@ -59,7 +59,9 @@ try {
         $csvStmt->execute($baseParams);
         $rows = $csvStmt->fetchAll();
 
-        $filename = sprintf('crateledger-sales-%s-to-%s.csv', $range['from'], $range['to']);
+        $cur = current_currency();
+        $dec = $cur['decimals'];
+        $filename = sprintf('crateledger-sales-%s-%s-to-%s.csv', strtolower($cur['code']), $range['from'], $range['to']);
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         header('X-Content-Type-Options: nosniff');
@@ -68,7 +70,7 @@ try {
         if ($out !== false) {
             fputcsv($out, [
                 'Occurred At', 'Reference', 'SKU', 'Product', 'Category',
-                'Quantity', 'Unit', 'Unit Cost', 'Unit Price', 'Gross Revenue',
+                'Quantity', 'Unit', 'Currency', 'Unit Cost', 'Unit Price', 'Gross Revenue',
                 'Est. Profit', 'Recorded By', 'Notes'
             ]);
             foreach ($rows as $row) {
@@ -80,10 +82,11 @@ try {
                     sanitize_csv_cell($row['category_name']),
                     (int) $row['quantity'],
                     sanitize_csv_cell($row['unit_label']),
-                    number_format((float) $row['unit_cost_at_time'], 2, '.', ''),
-                    number_format((float) $row['unit_price_at_time'], 2, '.', ''),
-                    number_format((float) $row['total_amount'], 2, '.', ''),
-                    number_format((float) $row['estimated_profit'], 2, '.', ''),
+                    $cur['code'],
+                    number_format(convert_currency($row['unit_cost_at_time']), $dec, '.', ''),
+                    number_format(convert_currency($row['unit_price_at_time']), $dec, '.', ''),
+                    number_format(convert_currency($row['total_amount']), $dec, '.', ''),
+                    number_format(convert_currency($row['estimated_profit']), $dec, '.', ''),
                     sanitize_csv_cell($row['recorded_by']),
                     sanitize_csv_cell($row['notes']),
                 ]);

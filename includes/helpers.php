@@ -8,9 +8,70 @@ function e(mixed $value): string
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function format_currency(float|int|string $amount): string
+/**
+ * Supported display currencies anchored to base accounting currency USD (1.0).
+ *
+ * @return array<string, array{code:string,symbol:string,name:string,rate:float,decimals:int}>
+ */
+function supported_currencies(): array
 {
-    return '$' . number_format((float) $amount, 2);
+    return [
+        'USD' => ['code' => 'USD', 'symbol' => '$',  'name' => 'US Dollar',       'rate' => 1.00,   'decimals' => 2],
+        'PHP' => ['code' => 'PHP', 'symbol' => '₱',  'name' => 'Philippine Peso', 'rate' => 58.50,  'decimals' => 2],
+        'EUR' => ['code' => 'EUR', 'symbol' => '€',  'name' => 'Euro',            'rate' => 0.92,   'decimals' => 2],
+        'GBP' => ['code' => 'GBP', 'symbol' => '£',  'name' => 'British Pound',   'rate' => 0.79,   'decimals' => 2],
+        'JPY' => ['code' => 'JPY', 'symbol' => '¥',  'name' => 'Japanese Yen',    'rate' => 153.00, 'decimals' => 0],
+        'SGD' => ['code' => 'SGD', 'symbol' => 'S$', 'name' => 'Singapore Dollar','rate' => 1.34,   'decimals' => 2],
+    ];
+}
+
+function current_currency_code(): string
+{
+    start_app_session();
+    $supported = supported_currencies();
+    $sessionCode = strtoupper(trim((string) ($_SESSION['currency_code'] ?? '')));
+    if ($sessionCode !== '' && isset($supported[$sessionCode])) {
+        return $sessionCode;
+    }
+    $envCode = strtoupper(trim((string) env_value('APP_CURRENCY', 'USD')));
+    return isset($supported[$envCode]) ? $envCode : 'USD';
+}
+
+/**
+ * @return array{code:string,symbol:string,name:string,rate:float,decimals:int}
+ */
+function current_currency(?string $code = null): array
+{
+    $supported = supported_currencies();
+    $resolved = $code !== null ? strtoupper(trim($code)) : current_currency_code();
+    return $supported[$resolved] ?? $supported['USD'];
+}
+
+function set_current_currency(string $code): bool
+{
+    $upper = strtoupper(trim($code));
+    $supported = supported_currencies();
+    if (!isset($supported[$upper])) {
+        return false;
+    }
+    start_app_session();
+    $_SESSION['currency_code'] = $upper;
+    return true;
+}
+
+function convert_currency(float|int|string $usdAmount, ?string $code = null): float
+{
+    $cur = current_currency($code);
+    return round(((float) $usdAmount) * $cur['rate'], $cur['decimals']);
+}
+
+function format_currency(float|int|string $usdAmount, ?string $code = null, ?int $decimalsOverride = null): string
+{
+    $cur = current_currency($code);
+    $converted = ((float) $usdAmount) * $cur['rate'];
+    $decimals = $decimalsOverride !== null ? $decimalsOverride : $cur['decimals'];
+    $sign = $converted < 0 ? '-' : '';
+    return $sign . $cur['symbol'] . number_format(abs($converted), $decimals);
 }
 
 function format_datetime(?string $datetime): string

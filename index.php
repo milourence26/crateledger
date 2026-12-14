@@ -154,9 +154,9 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
     <div class="cl-kpi-cell">
         <div class="cl-kpi-cell-label">Stock Value</div>
         <div class="cl-kpi-cell-main">
-            <span class="cl-kpi-cell-value"><?= e('$' . number_format($costValue, 0)) ?></span>
+            <span class="cl-kpi-cell-value"><?= e(format_currency($costValue, null, 0)) ?></span>
         </div>
-        <div class="cl-kpi-cell-sub">At cost price</div>
+        <div class="cl-kpi-cell-sub">At cost price (<?= e($activeCurrency['code']) ?>)</div>
     </div>
 
     <div class="cl-kpi-cell">
@@ -387,7 +387,7 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
                                     </div>
                                 </div>
                             </div>
-                            <span class="cl-kpi-delta cl-kpi-delta-ok"><?= e('$' . number_format((float) $tm['sales_rev'], 0)) ?></span>
+                            <span class="cl-kpi-delta cl-kpi-delta-ok"><?= e(format_currency($tm['sales_rev'], null, 0)) ?></span>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>

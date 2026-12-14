@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const { request, escapeHtml, formatCurrency, setButtonLoading, debounce } = window.CLApi;
+    const { request, escapeHtml, getCurrency, toDisplayAmount, toBaseUsd, formatCurrency, setButtonLoading, debounce } = window.CLApi;
     const { clearErrors, applyErrors, bindLiveClear } = window.CLValidation;
 
     const REASON_OPTIONS = {
@@ -78,9 +78,9 @@
         const reason = mvReason.value;
         const projected = type === 'IN' ? current + qty : current - qty;
         const unit = product.unit_label || 'pcs';
-        const priceVal = mvUnitPrice.value !== '' ? parseFloat(mvUnitPrice.value) : Number(product.unit_price);
+        const priceUsd = mvUnitPrice.value !== '' ? toBaseUsd(parseFloat(mvUnitPrice.value)) : Number(product.unit_price);
         const isSaleOrReturn = reason === 'sale' || reason === 'return';
-        const estValue = qty * (isSaleOrReturn ? (isNaN(priceVal) ? 0 : priceVal) : Number(product.unit_cost));
+        const estValueUsd = qty * (isSaleOrReturn ? (isNaN(priceUsd) ? 0 : priceUsd) : Number(product.unit_cost));
 
         if (projected < 0) {
             previewBox.classList.add('is-error');
@@ -103,7 +103,7 @@
                     &rarr; <strong class="cl-num">${projected} ${escapeHtml(unit)}</strong>${lowNote}
                 </div>
                 <div class="text-secondary small">
-                    Est. ${isSaleOrReturn ? 'value' : 'cost'}: <strong class="text-dark cl-num">${formatCurrency(estValue)}</strong>
+                    Est. ${isSaleOrReturn ? 'value' : 'cost'}: <strong class="text-dark cl-num">${formatCurrency(estValueUsd)}</strong>
                 </div>
             </div>
         `;
@@ -253,7 +253,8 @@
         if (preselectProductId) {
             mvProduct.value = String(preselectProductId);
             const p = selectedProduct();
-            if (p) mvUnitPrice.value = Number(p.unit_price).toFixed(2);
+            const cur = getCurrency();
+            if (p) mvUnitPrice.value = toDisplayAmount(p.unit_price).toFixed(Number(cur.decimals ?? 2));
         }
         mvQuantity.value = prefillQty && Number(prefillQty) > 0 ? String(prefillQty) : '1';
         updateBalancePreview();
@@ -267,7 +268,8 @@
     mvReason.addEventListener('change', updateBalancePreview);
     mvProduct.addEventListener('change', () => {
         const p = selectedProduct();
-        if (p) mvUnitPrice.value = Number(p.unit_price).toFixed(2);
+        const cur = getCurrency();
+        if (p) mvUnitPrice.value = toDisplayAmount(p.unit_price).toFixed(Number(cur.decimals ?? 2));
         updateBalancePreview();
     });
     mvQuantity.addEventListener('input', updateBalancePreview);
@@ -298,7 +300,7 @@
             reason: mvReason.value,
             product_id: mvProduct.value,
             quantity: mvQuantity.value,
-            unit_price_at_time: mvUnitPrice.value,
+            unit_price_at_time: mvUnitPrice.value !== '' ? toBaseUsd(parseFloat(mvUnitPrice.value)).toFixed(2) : '',
             reference_no: form.reference_no.value.trim(),
             notes: form.notes.value.trim()
         };
