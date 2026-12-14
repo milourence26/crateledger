@@ -1412,13 +1412,97 @@ h1, h2, h3, h4, h5, h6,
   background: var(--cl-sidebar-bg);
   color: var(--cl-text-secondary);
   cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease, transform 120ms ease;
 }
 
 .cl-cred-btn:hover {
   border-color: var(--cl-border-strong);
   color: var(--cl-text);
   background: var(--cl-muted);
+  transform: translateY(-1px);
+}
+
+.cl-cred-btn.is-active {
+  border-color: var(--cl-vermilion);
+  color: var(--cl-text);
+  background: var(--cl-vermilion-soft);
+}
+
+[data-theme="dark"] .cl-cred-btn.is-active {
+  background: rgba(251, 146, 60, 0.16);
+  border-color: #FB923C;
+  color: #FFFFFF;
+}
+
+.cl-cred-btn:active {
+  transform: scale(0.96);
+}
+
+@keyframes clHeroSettle {
+  from {
+    transform: scale(1.045);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes clShakeX {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  68% { transform: translateX(-3px); }
+  85% { transform: translateX(3px); }
+}
+
+@keyframes clFieldPulse {
+  0% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.28); }
+  100% { box-shadow: 0 0 0 6px rgba(194, 65, 12, 0); }
+}
+
+.cl-login-hero-img {
+  animation: clHeroSettle 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cl-login-media-bottom {
+  animation: clFadeUp 420ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cl-stagger-item {
+  animation: clFadeUp 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cl-stagger-1 { animation-delay: 40ms; }
+.cl-stagger-2 { animation-delay: 85ms; }
+.cl-stagger-3 { animation-delay: 130ms; }
+.cl-stagger-4 { animation-delay: 175ms; }
+.cl-stagger-5 { animation-delay: 220ms; }
+
+.cl-login-form-inner {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.cl-login-form-inner.is-leaving {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.cl-shake {
+  animation: clShakeX 300ms ease;
+}
+
+.cl-field-filled {
+  animation: clFieldPulse 420ms ease-out;
+}
+
+.cl-login-btn-arrow {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:hover .cl-login-btn-arrow {
+  transform: translateX(3px);
 }
 
 .cl-divider {
