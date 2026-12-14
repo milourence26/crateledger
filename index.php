@@ -350,9 +350,9 @@ $displayName = $currentUser ? explode(' ', $currentUser['full_name'])[0] : 'ther
             </div>
             <div class="cl-card-body flex-grow-1">
                 <div class="d-flex justify-content-center flex-wrap gap-3 small text-secondary mb-2">
-                    <span><i class="cl-legend-dot" style="background: #15803D;"></i>Stock In</span>
-                    <span><i class="cl-legend-dot" style="background: #64748B;"></i>Stock Out</span>
-                    <span><i class="cl-legend-dot" style="background: #18181B; height: 2px; vertical-align: middle;"></i>Net Stock</span>
+                    <span><i class="cl-legend-dot" style="background: var(--cl-chart-in);"></i>Stock In</span>
+                    <span><i class="cl-legend-dot" style="background: var(--cl-chart-out);"></i>Stock Out</span>
+                    <span><i class="cl-legend-dot" style="background: var(--cl-chart-line); height: 2px; vertical-align: middle;"></i>Net Stock</span>
                 </div>
                 <div class="cl-chart-box" id="movementChartBox" data-series="<?= e(json_encode($movementSeries14)) ?>"></div>
             </div>

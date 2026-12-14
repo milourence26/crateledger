@@ -93,8 +93,8 @@
             const val = Math.round(yMax * t);
             const y = padT + plotH - (plotH * t);
             return `
-                <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#E4E4E7" stroke-width="1" ${t > 0 ? 'stroke-dasharray="4 4"' : ''}/>
-                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#71717A" font-family="JetBrains Mono, monospace">$${val >= 1000 ? (val / 1000).toFixed(1) + 'k' : val}</text>
+                <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--cl-chart-grid)" stroke-width="1" ${t > 0 ? 'stroke-dasharray="4 4"' : ''}/>
+                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--cl-chart-axis)" font-family="JetBrains Mono, monospace">$${val >= 1000 ? (val / 1000).toFixed(1) + 'k' : val}</text>
             `;
         }).join('');
 
@@ -122,7 +122,7 @@
                           data-rev="${rev}"
                           data-units="${Number(item.units)}"
                           data-dispatches="${Number(item.dispatches)}"/>
-                    ${showLabel ? `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#64748B">${escapeHtml(item.label)}</text>` : ''}
+                    ${showLabel ? `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="var(--cl-chart-axis)">${escapeHtml(item.label)}</text>` : ''}
                 </g>
             `;
         }).join('');
@@ -132,8 +132,8 @@
             <svg class="cl-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales revenue bar chart">
                 <defs>
                     <linearGradient id="clRepBarGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#18181B"/>
-                        <stop offset="100%" stop-color="#3F3F46"/>
+                        <stop offset="0%" stop-color="var(--cl-chart-bar-top)"/>
+                        <stop offset="100%" stop-color="var(--cl-chart-bar-bot)"/>
                     </linearGradient>
                 </defs>
                 ${gridSvg}

@@ -89,8 +89,8 @@
             const y = padT + plotH - (plotH * t);
             const val = Math.round(yBarMax * t);
             return `
-                <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#E4E4E7" stroke-width="1"/>
-                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#71717A" font-family="JetBrains Mono, monospace">${val}</text>
+                <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--cl-chart-grid)" stroke-width="1"/>
+                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--cl-chart-axis)" font-family="JetBrains Mono, monospace">${val}</text>
             `;
         }).join('');
 
@@ -129,16 +129,16 @@
                    data-in="${inQty}"
                    data-out="${outQty}"
                    data-net="${netQty}">
-                    <rect class="cl-chart-bar" x="${inX.toFixed(1)}" y="${inY.toFixed(1)}" width="${barW.toFixed(1)}" height="${inH.toFixed(1)}" rx="3" fill="${inQty > 0 ? '#15803D' : '#E4E4E7'}"/>
-                    <rect class="cl-chart-bar" x="${outX.toFixed(1)}" y="${outY.toFixed(1)}" width="${barW.toFixed(1)}" height="${outH.toFixed(1)}" rx="3" fill="${outQty > 0 ? '#64748B' : '#E4E4E7'}"/>
-                    ${showLabel ? `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#52525B">${escapeHtml(item.label)}</text>` : ''}
+                    <rect class="cl-chart-bar" x="${inX.toFixed(1)}" y="${inY.toFixed(1)}" width="${barW.toFixed(1)}" height="${inH.toFixed(1)}" rx="3" fill="${inQty > 0 ? 'var(--cl-chart-in)' : 'var(--cl-chart-empty)'}"/>
+                    <rect class="cl-chart-bar" x="${outX.toFixed(1)}" y="${outY.toFixed(1)}" width="${barW.toFixed(1)}" height="${outH.toFixed(1)}" rx="3" fill="${outQty > 0 ? 'var(--cl-chart-out)' : 'var(--cl-chart-empty)'}"/>
+                    ${showLabel ? `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--cl-chart-axis)">${escapeHtml(item.label)}</text>` : ''}
                 </g>
             `;
         }).join('');
 
         const polylinePts = linePoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
         const dotsSvg = linePoints.map((p) => `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#FFFFFF" stroke="#18181B" stroke-width="2" pointer-events="none"/>
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="var(--cl-surface)" stroke="var(--cl-chart-line)" stroke-width="2" pointer-events="none"/>
         `).join('');
 
         chartBox.innerHTML = `
@@ -146,7 +146,7 @@
             <svg class="cl-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Inventory stock in, stock out, and net stock chart">
                 ${gridSvg}
                 ${groupsSvg}
-                <polyline fill="none" stroke="#18181B" stroke-width="1.8" points="${polylinePts}" pointer-events="none"/>
+                <polyline fill="none" stroke="var(--cl-chart-line)" stroke-width="1.8" points="${polylinePts}" pointer-events="none"/>
                 ${dotsSvg}
             </svg>
         `;
@@ -157,8 +157,8 @@
             const colRect = col.getBoundingClientRect();
             tooltip.innerHTML = `
                 <div class="fw-semibold mb-1">${escapeHtml(col.getAttribute('data-date'))}</div>
-                <div class="d-flex justify-content-between gap-3 cl-num"><span><i class="cl-legend-dot" style="background:#15803D;"></i>Stock In</span><strong>${Number(col.getAttribute('data-in')).toLocaleString()}</strong></div>
-                <div class="d-flex justify-content-between gap-3 cl-num"><span><i class="cl-legend-dot" style="background:#64748B;"></i>Stock Out</span><strong>${Number(col.getAttribute('data-out')).toLocaleString()}</strong></div>
+                <div class="d-flex justify-content-between gap-3 cl-num"><span><i class="cl-legend-dot" style="background:var(--cl-chart-in);"></i>Stock In</span><strong>${Number(col.getAttribute('data-in')).toLocaleString()}</strong></div>
+                <div class="d-flex justify-content-between gap-3 cl-num"><span><i class="cl-legend-dot" style="background:var(--cl-chart-out);"></i>Stock Out</span><strong>${Number(col.getAttribute('data-out')).toLocaleString()}</strong></div>
                 <div class="d-flex justify-content-between gap-3 cl-num border-top mt-1 pt-1"><span>Net Stock</span><strong>${Number(col.getAttribute('data-net')).toLocaleString()}</strong></div>
             `;
             const left = Math.min(Math.max(85, (colRect.left - boxRect.left) + (colRect.width / 2)), boxRect.width - 85);

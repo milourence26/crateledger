@@ -15,6 +15,13 @@ $csrf = csrf_token();
     <title>Sign In — <?= e(APP_NAME) ?></title>
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
     <meta name="csrf-token" content="<?= e($csrf) ?>">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('cl_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
