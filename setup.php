@@ -42,12 +42,20 @@ function run_database_setup(bool $reset = false): array
     $cfg = db_config();
     $dbName = preg_replace('/[^a-zA-Z0-9_]/', '', $cfg['name']) ?: 'crateledger';
 
-    $serverPdo = db_connect(false);
-    $serverPdo->exec(
-        "CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-    );
-
-    $pdo = db_connect(true);
+    // Connect directly first (required on shared hosts like InfinityFree/cPanel where DB is pre-created).
+    // Fall back to CREATE DATABASE only when the database does not exist yet (e.g., local XAMPP/Docker).
+    try {
+        $pdo = db_connect(true);
+    } catch (PDOException $e) {
+        if ((int) ($e->errorInfo[1] ?? 0) !== 1049) {
+            throw $e;
+        }
+        $serverPdo = db_connect(false);
+        $serverPdo->exec(
+            "CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+        );
+        $pdo = db_connect(true);
+    }
 
     if ($reset) {
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
